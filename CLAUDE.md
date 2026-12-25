@@ -26,6 +26,7 @@ Repo: https://github.com/tefosc/academiaapp
 ## Páginas
 
 - / → landing principal
+- /admision-unc → guía del examen de admisión UNC (los datos de cada ciclo están al inicio del archivo; solo de fuentes oficiales)
 - /privacy-policy → política de privacidad
 - /terms-of-use → términos de uso
 - /delete-account → borrar cuenta
