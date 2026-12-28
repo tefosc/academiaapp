@@ -1,6 +1,6 @@
 # AcademIA
 
-[![AcademIA: tu ingreso a la UNC, calculado en tiempo real](public/og-v2.png)](https://academiaquest.app)
+[![AcademIA: preparación para el examen de admisión de la UNC](public/og-v3.png)](https://academiaquest.app)
 
 Sitio web de **AcademIA**, la app para prepararte para el examen de admisión de la Universidad Nacional de Cajamarca (UNC).
 
