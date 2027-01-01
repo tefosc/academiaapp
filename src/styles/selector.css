@@ -2,6 +2,9 @@
 .elegir { width: min(920px, calc(100vw - 48px)); max-width: none; height: min(596px, calc(100dvh - 48px)); max-height: none; margin: auto; padding: 32px; border: 0; border-radius: 40px; background: #fff; color: var(--azul); overflow: hidden; overscroll-behavior: contain; }
 .elegir[open] { display: flex; flex-direction: column; }
 .elegir::backdrop { background: rgb(11 18 32 / .55); }
+/* En pantallas táctiles el fondo deja libres los primeros 8 px y su sombra los cubre: así Safari no lo toma para la barra de
+   estado y usa el color que le da barra.ts, que se oscurece a la par */
+@media (hover: none) { .elegir::backdrop { inset: 8px 0 0; box-shadow: 0 -8px 0 rgb(11 18 32 / .55); } }
 .el-alto { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .el-alto h2 { font-size: 34px; outline: 0; }
 .cerrar { width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--celeste); display: grid; place-items: center; }

@@ -14,7 +14,7 @@ Repo: https://github.com/tefosc/academiaapp
 
 - App: AcademIA (preparación examen admisión UNC, Cajamarca, Perú)
 - Colores (los de la app, `MiAppTesis/src/theme/colors.js`; en la web están en `src/styles/global.css`): azul #1e3a8a, fondo claro #fafaf7, ámbar #f59e0b (acción principal; presionado #dc8c06, texto encima #3a2a05), agua #b9caf3 y #8fa9ea, celeste #dbe5f9, menta #d5f0ea, crema #fdecc8, acierto #2dd4bf, fallo #f87171
-- Colores planos, sin degradados ni sombras. Formas llenas y grandes, donde el tamaño o el relleno es el dato
+- Colores planos, sin degradados ni sombras (la única excepción es la cabecera, que es de vidrio). Formas llenas y grandes, donde el tamaño o el relleno es el dato
 - Texto blanco sobre ámbar no se lee: usar #3a2a05
 - Tipografía: Gabarito (títulos y botones) y Public Sans (textos), variables, en `public/fonts`
 - Colores de módulo: A #b9caf3, B #fbc9c4, C #ffdc94, D #b7e6c4, E #a9eae0. El ámbar se guarda para la app; en la web el botón principal es azul
@@ -68,11 +68,14 @@ Tiene que seguir cumpliendo: menos de 500 KB en la primera carga, todo legible s
 ## Página interna nueva
 
 - Ancho: la página llega a 1440 px contando los márgenes (1280 de contenido). Lo da `padding-inline: var(--margen)`; el color de fondo sí sigue hasta los bordes
-- El color de arriba llega hasta la barra de estado del celular (`src/scripts/barra.ts`). Safari la pinta con el fondo de `<body>`, así que ese fondo cambia con la sección; el de la página lo pone `<main>`. Una sección con color propio dice cuál es con `--barra` (siempre un `#rrggbb`), y si la página no empieza en celeste se pasa `color` a `Layout`
+- El color de arriba llega hasta la barra de estado del celular (`src/scripts/barra.ts`). Safari la pinta con el fondo de `<body>`, así que ese fondo cambia con la sección; el de la página lo pone `<main>`. Una sección con color propio dice cuál es con `--barra` (siempre un `#rrggbb`), y si la página no empieza en celeste se pasa `color` a `Layout`. Nada fijo o pegajoso del ancho de la pantalla puede tocar los primeros 4 px: Safari le copia el color una vez y la barra de estado deja de cambiar (pasó con la cabecera)
+- La cabecera está siempre a la vista en todas las páginas, para que "Descargar" quede a mano: no se esconde al bajar. Al llegar por un enlace, el título cae debajo de ella (`--libre` en `global.css`): una sección nueva con `id` lleva su `scroll-margin-top`. Nada importante se queda quieto detrás, tampoco el panda
+- La cabecera es de vidrio, como en iOS, para que se distinga también sobre fondo blanco (`.cab > *` en `global.css`): deja pasar el color de atrás y se separa con un filo claro y una sombra suave. Es el mismo vidrio en todos los navegadores. En computadora con Chrome o Edge, `src/scripts/lente.ts` además dobla la imagen en el borde; Safari y Firefox no pueden, y en Safari ni se intenta porque puede fallar. El vidrio no se usa en otras partes
 - `<Cabecera />` y `<Pie />` son de todas las páginas: se añade una línea en su lista
 - Para leer: `Documento.astro` con `title`, `description`, `h1` y `color` (A a E)
 - Con diseño propio: `Layout` + `Cabecera` + `<main>` que empieza con `.tapa` (el bloque de color del título) + `Pie`, como `admision-unc.astro`
 - El panda va en todas las páginas internas con diseño propio, donde ayude a entender algo (resume, avisa o responde a lo que se toca), y al final, sentado en el pie. No va en tablas ni en listas de datos. Se pone con `<PandaDice frase="…" gesto="saluda" clase="…" />` dentro de algo con `position: relative`, y la página le da ancho y lugar. Lo que dice sale de la propia página: no añade datos. Ejemplo completo: `admision-unc.astro` (tarjeta, calendario, puntajes, preguntas y cierre)
+- Las preguntas frecuentes van de una en una (`.faq` en `admision-unc.astro`): al abrir una se cierra la otra, y la abierta se cierra al tocarla. Sin JavaScript lo hace `name="pregunta"`
 - Entre secciones, 96 px como máximo
 - Un color por módulo en toda la web: `data-modulo="A"` a `"E"` pone `--m` (fondo) y `--f` (forma)
 

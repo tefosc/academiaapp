@@ -107,16 +107,6 @@ export function empieza() {
   arma(0);
   observa();
   ancha.addEventListener("change", observa);
-  const cab = uno(".cab");
-  let antesY = scrollY;
-  const baja = () => {
-    // La cabecera se aparta al bajar y vuelve al subir de verdad: con un roce al tocar, taparía al panda
-    const d = scrollY - antesY;
-    if (d < 6 && d > -60 && scrollY > 120) return;
-    cab.classList.toggle("ida", d > 0 && scrollY > 120);
-    antesY = scrollY;
-  };
-  addEventListener("scroll", baja, { passive: true });
 
   /* ── Elegir carrera: cambia el titular, el dibujo, el panda, el teléfono y el color de la página ── */
   const panel = uno<HTMLDialogElement>(".elegir");

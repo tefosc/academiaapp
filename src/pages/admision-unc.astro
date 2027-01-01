@@ -255,27 +255,27 @@ const jsonLd = {
           <div class="corto" aria-hidden="true"><PandaDice clase="en-cartel" /><p>Pregunta con confianza.</p></div>
         </div>
         <div class="faq">
-          <details data-panda="Todavía sin fecha.">
+          <details name="pregunta" data-panda="Todavía sin fecha.">
             <summary>¿Cuándo es el examen de admisión UNC 2027-I?</summary>
             <p>La UNC no ha publicado la fecha del examen general al {REVISADO.texto}. Los dos exámenes generales de 2026 fueron el domingo 5 de abril y el domingo 6 de setiembre.</p>
           </details>
-          <details data-panda="100 de 600, y no asegura la vacante.">
+          <details name="pregunta" data-panda="100 de 600, y no asegura la vacante.">
             <summary>¿Cuál es el puntaje mínimo para ingresar?</summary>
             <p>El reglamento exige al menos 100 puntos de 600, pero llegar a 100 no asegura la vacante. Se ingresa por orden de mérito hasta cubrir las plazas de cada carrera, así que el corte real cambia en cada proceso.</p>
           </details>
-          <details data-panda="Cinco papeles, y a tiempo.">
+          <details name="pregunta" data-panda="Cinco papeles, y a tiempo.">
             <summary>¿Qué documentos presentan los postulantes aptos?</summary>
             <p>En la modalidad ordinaria: constancia de pago original, documento de identidad vigente, certificado de estudios de primero a quinto de secundaria con código QR, y dos declaraciones juradas que se descargan del sistema de admisión. Quien no los entrega a tiempo no es considerado ingresante.</p>
           </details>
-          <details data-panda="Dos exámenes, un promedio.">
+          <details name="pregunta" data-panda="Dos exámenes, un promedio.">
             <summary>¿En qué se diferencia el CEPUNC del examen ordinario?</summary>
             <p>El CEPUNC es el centro preuniversitario de la UNC. Sus estudiantes rinden dos exámenes, la nota final es el promedio de ambos y compiten por alrededor del 30% de las vacantes. Si no alcanzan plaza, todavía pueden postular en el proceso general.</p>
           </details>
-          <details data-panda="Mejor descarta y marca.">
+          <details name="pregunta" data-panda="Mejor descarta y marca.">
             <summary>¿Conviene dejar preguntas en blanco?</summary>
             <p>Una incorrecta resta 0,51 puntos y una correcta suma 6 u 8. Con cinco alternativas, marcar al azar suma más de lo que resta en promedio, y descartar opciones mejora esa cuenta.</p>
           </details>
-          <details data-panda="Sí, el examen se toma también ahí.">
+          <details name="pregunta" data-panda="Sí, el examen se toma también ahí.">
             <summary>¿Puedo postular desde una filial?</summary>
             <p>Sí. El examen general se toma en Cajamarca y en cada filial. En el 2026-II, la entrega de expedientes de quienes quedaron aptos fue solo en Cajamarca.</p>
           </details>
@@ -333,16 +333,49 @@ const jsonLd = {
     uno(".puntos").addEventListener("click", toca);
     if (matchMedia("(hover: hover)").matches) uno(".puntos").addEventListener("pointerover", toca);
 
-    /* La respuesta en corto de la última pregunta abierta */
+    /* Preguntas: una abierta a la vez. Sin JavaScript lo hace el navegador (name="pregunta"); aquí, además, la que se
+       abre y la que se cierra se mueven juntas, y el cartel del panda da la respuesta en corto */
     const cartel = uno(".corto > p");
     const inicio = cartel.textContent!;
-    todos<HTMLDetailsElement>(".faq details").forEach((d) => d.addEventListener("toggle", () => {
-      const v = d.open ? d.dataset.panda! : todos<HTMLDetailsElement>(".faq details[open]").at(-1)?.dataset.panda ?? inicio;
+    const preguntas = todos<HTMLDetailsElement>(".faq details");
+    let abierta: HTMLDetailsElement | null = null;
+    const mueve = (d: HTMLDetailsElement, abre: boolean) => {
+      const de = d.offsetHeight;
+      d.getAnimations().forEach((a) => a.cancel());
+      d.classList.toggle("cierra", !abre);
+      if (abre) d.open = true;
+      const fin = () => { if (!abre) { d.open = false; d.classList.remove("cierra"); } };
+      if (quieto) return fin();
+      const a = abre ? d.offsetHeight : uno("summary", d).offsetHeight;
+      d.animate([{ height: `${de}px` }, { height: `${a}px` }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" }).onfinish = fin;
+    };
+    const muestra = (d: HTMLDetailsElement | null) => {
+      const antes = abierta;
+      abierta = d;
+      if (d) {
+        // Si la que se cierra está más arriba, esta sube: que no termine debajo de la barra
+        const sube = antes && preguntas.indexOf(antes) < preguntas.indexOf(d) ? antes.offsetHeight - uno("summary", antes).offsetHeight : 0;
+        const queda = d.getBoundingClientRect().top - sube - 88;
+        if (queda < 0) scrollBy({ top: queda, behavior: quieto ? "instant" : "smooth" });
+      }
+      if (antes) mueve(antes, false);
+      if (d) mueve(d, true);
+      const v = d?.dataset.panda ?? inicio;
       if (cartel.textContent === v) return;
       cartel.textContent = v;
       if (!quieto) cartel.animate([{ opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" });
-      if (d.open) dice(uno(".en-cartel"), { gesto: "idea" });
-    }));
+      if (d) dice(uno(".en-cartel"), { gesto: "idea" });
+    };
+    preguntas.forEach((d) => {
+      d.removeAttribute("name"); // con él, la otra se cerraría de golpe
+      if (d.open) abierta = d;
+      uno("summary", d).addEventListener("click", (e) => { e.preventDefault(); muestra(abierta === d ? null : d); });
+      // La abrió el navegador (al buscar una palabra en la página) u otra cosa que no fue un toque
+      d.addEventListener("toggle", () => {
+        if (d.open && d !== abierta && !d.classList.contains("cierra")) muestra(d);
+        else if (!d.open && d === abierta) muestra(null);
+      });
+    });
   </script>
 </Layout>
 
@@ -373,8 +406,8 @@ main p a, main dd a, address a { color: var(--azul); text-underline-offset: 3px;
 .nota { margin: 14px 8px 4px; font-size: 16px; color: var(--gris); }
 
 /* Secciones: las de color son bloques */
-.sec { padding-block: clamp(72px, 7vw, 96px); scroll-margin-top: 0; }
-.alt { margin-inline: 14px; border-radius: 40px; background: var(--celeste); padding-block: clamp(48px, 7vw, 88px); }
+.sec { --aire: clamp(72px, 7vw, 96px); padding-block: var(--aire); scroll-margin-top: calc(var(--libre) - var(--aire)); }
+.alt { margin-inline: 14px; border-radius: 40px; background: var(--celeste); --aire: clamp(48px, 7vw, 88px); }
 .alt .wrap { padding-inline: calc(var(--margen) - 6px); }
 .sec h2 { font-size: clamp(38px, 5.4vw, 84px); font-weight: 900; }
 .split { display: grid; gap: 32px; align-items: start; }
@@ -401,8 +434,9 @@ main p a, main dd a, address a { color: var(--azul); text-underline-offset: 3px;
 .cal-h { min-height: 1.3em; margin-top: 8px; font-size: 20px; font-weight: 600; line-height: 1.3; }
 
 /* Cartel con la respuesta en corto */
-.corto { margin-top: 148px; border-radius: 32px; padding: 24px 26px; background: #b9caf3; }
-.corto > p { margin: 0; font: 800 28px/1.1 var(--titulo); color: var(--azul); text-wrap: balance; }
+/* Alto fijo para dos renglones: si cambiara con la respuesta, correría la lista bajo el dedo */
+.corto { margin-top: 148px; border-radius: 32px; padding: 24px 26px; background: #b9caf3; display: grid; align-items: center; min-height: calc(48px + 2.2 * clamp(23px, 7.4vw, 28px)); }
+.corto > p { margin: 0; font: 800 clamp(23px, 7.4vw, 28px)/1.1 var(--titulo); color: var(--azul); text-wrap: balance; }
 
 /* Pasos */
 .titular p { margin-top: 18px; }
@@ -474,14 +508,18 @@ address a { display: inline-flex; align-items: center; min-height: 44px; }
 .docs small { font-size: 16px; color: var(--gris); }
 
 /* Preguntas */
-.faq { display: grid; gap: 10px; }
-.faq details { border-radius: 28px; background: var(--celeste); }
-.faq details[open] { background: #a9eae0; }
-.faq summary { cursor: pointer; padding: 20px 26px; font: 700 21px/1.2 var(--titulo); border-radius: 28px; color: var(--azul); }
+.faq { display: grid; gap: 10px; align-items: start; overflow-anchor: none; }
+.faq details { overflow: clip; border-radius: 28px; background: var(--celeste); transition: background .3s; }
+.faq details[open]:not(.cierra) { background: #a9eae0; }
+.faq summary { display: flex; gap: 12px; list-style: none; cursor: pointer; padding: 20px 26px; font: 700 21px/1.2 var(--titulo); border-radius: 28px; color: var(--azul); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::before { content: ""; flex: none; width: 13px; height: 15px; margin-top: 5px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); transition: rotate .3s var(--sale); }
+.faq details[open]:not(.cierra) summary::before { rotate: 90deg; }
+.faq summary:focus-visible { outline-offset: -6px; }
 .faq details p { padding: 0 26px 24px; max-width: 36em; }
 
 /* Cierre */
-.cierre { position: relative; background: #b9caf3; padding-block: clamp(56px, 7vw, 96px) 40px; margin-bottom: -40px; border-radius: 40px 40px 0 0; }
+.cierre { --barra: #b9caf3; position: relative; background: #b9caf3; --aire: clamp(56px, 7vw, 96px); padding-block: var(--aire) 40px; scroll-margin-top: calc(var(--libre) - var(--aire)); margin-bottom: -40px; border-radius: 40px 40px 0 0; }
 .cierre-in { display: grid; gap: 30px; justify-items: start; }
 .cierre-in :global(.bajar) { width: 100%; }
 .cierre h2 { font-size: clamp(38px, 5.4vw, 84px); font-weight: 900; max-width: 14em; }
@@ -513,7 +551,7 @@ address a { display: inline-flex; align-items: center; min-height: 44px; }
   .top-grid > div:first-child { padding-bottom: 12px; }
   .lead { font-size: 21px; }
   .tarjeta { padding-top: 190px; }
-  .tarjeta :global(.en-tarjeta) { top: -36px; right: 44px; width: 190px; }
+  .tarjeta :global(.en-tarjeta) { top: -14px; right: 44px; width: 172px; } /* la oreja no llega a "Descargar" */
   .titular { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 88px); align-items: end; }
   .titular div { padding-bottom: 8px; }
   .titular p:first-child { margin-top: 0; }
@@ -527,7 +565,7 @@ address a { display: inline-flex; align-items: center; min-height: 44px; }
   .puntaje :global(.en-puntos) { right: 5%; width: 164px; }
   .ex-head { padding-right: 260px; min-height: 190px; }
   .ex-head p { max-width: min(36em, 100% - 160px); } /* deja sitio al panda y su globo */
-  .corto { margin-top: 196px; padding: 32px 36px; border-radius: 40px; min-height: 148px; display: grid; align-items: center; }
+  .corto { margin-top: 196px; padding: 32px 36px; border-radius: 40px; min-height: 152px; }
   .corto > p { font-size: 40px; }
   .corto :global(.en-cartel) { left: 40px; width: 160px; }
   .cierre h2 { max-width: 10.5em; }
@@ -536,7 +574,7 @@ address a { display: inline-flex; align-items: center; min-height: 44px; }
   .alt { margin-inline: 20px; border-radius: 56px; }
   .split, .mod { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .split { gap: clamp(32px, 6vw, 88px); }
-  .fija { position: sticky; top: 40px; }
+  .fija { position: sticky; top: 104px; } /* debajo de la barra */
   .cierre { border-radius: 56px 56px 0 0; margin-bottom: -56px; padding-bottom: calc(96px + 56px); }
 }
 </style>

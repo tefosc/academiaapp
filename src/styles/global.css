@@ -22,6 +22,7 @@
   --azul-2: #4a69bd;
   --hondo: #274495;
   --papel: #fafaf7;
+  --libre: 88px; /* lo que ocupa la barra de arriba, con su aire: ahí caen los títulos al llegar por un enlace */
   --ambar: #f59e0b;
   --ambar-p: #dc8c06;
   --ambar-t: #3a2a05;
@@ -66,16 +67,39 @@ svg, img, video { display: block; max-width: 100%; }
 .saltar { position: fixed; left: 16px; top: -90px; z-index: 99; background: #fff; color: var(--azul); padding: 14px 20px; border-radius: 16px; font-weight: 700; }
 .saltar:focus { top: 12px; }
 
-/* Cabecera: piezas sueltas sobre el color de la página */
-.cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px var(--margen); font-family: var(--titulo); font-weight: 700; }
-.marca { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px 0 8px; border-radius: 24px; background: #fff; color: var(--azul); font-weight: 800; font-size: 21px; letter-spacing: -.01em; text-decoration: none; view-transition-name: marca; }
+/* Cabecera: piezas sueltas de vidrio. Deja pasar el color de lo que hay detrás; el filo claro y la sombra la separan
+   también de un fondo blanco. Es lo único de la web con sombra. En computadora, lente.ts dobla la imagen en el borde */
+/* Empieza a 16 px del borde, no en el borde con relleno: si algo fijo del ancho de la pantalla toca los primeros 4 px,
+   Safari le copia el color a la barra de estado una sola vez y ya no cambia con las secciones (barra.ts) */
+.cab { position: fixed; inset: 16px 0 auto; z-index: 20; pointer-events: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 var(--margen); font-family: var(--titulo); font-weight: 700; }
+.marca { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px 0 8px; border-radius: 24px; color: var(--azul); font-weight: 800; font-size: 21px; letter-spacing: -.01em; text-decoration: none; view-transition-name: marca; }
 .marca img { width: 34px; height: 34px; border-radius: 12px; }
-.menu { display: flex; background: #fff; border-radius: 24px; padding: 0 8px; }
-.menu a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; color: var(--azul); font-size: 17px; text-decoration: none; }
+.menu { display: flex; border-radius: 24px; padding: 0 8px; }
+.menu a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; color: var(--azul); font-size: 17px; white-space: nowrap; text-decoration: none; }
 .menu a:hover, .menu a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
-.mini { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 24px; background: var(--azul); color: #fff; font-size: 17px; text-decoration: none; transition: background .15s; }
-.mini:hover, .mini:active { background: var(--tinta); }
+.mini { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 24px; color: #fff; font-size: 17px; text-decoration: none; }
+.cab > * {
+  pointer-events: auto;
+  background: rgb(255 255 255 / .62);
+  -webkit-backdrop-filter: blur(12px) saturate(1.8);
+  backdrop-filter: blur(12px) saturate(1.8);
+  box-shadow: inset 1.5px 1.5px 0 -.5px #fff, inset -1.5px -1.5px 0 -.5px rgb(255 255 255 / .7), 0 0 0 1px rgb(30 58 138 / .1), 0 6px 20px rgb(30 58 138 / .16);
+  transition: background .15s, scale .3s var(--rebota);
+}
+.cab > .mini { background: rgb(30 58 138 / .9); box-shadow: inset 1.5px 1.5px 0 -.5px rgb(255 255 255 / .5), inset -1.5px -1.5px 0 -.5px rgb(255 255 255 / .28), 0 6px 20px rgb(30 58 138 / .22); }
+.cab > .mini:is(:hover, :active) { background: rgb(11 18 32 / .9); }
+.cab > a:active { scale: .95; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .cab > * { background: #fff; } .cab > .mini { background: var(--azul); } }
+@media (prefers-reduced-transparency: reduce) {
+  .cab > * { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none !important; }
+  .cab > .mini { background: var(--azul); }
+}
 @media (max-width: 899px) { .menu { display: none; } }
+/* Más junto donde el panda de la portada queda al lado */
+@media (min-width: 900px) and (max-width: 1399px) { .menu { padding: 0 4px; } .menu a { padding: 0 12px; } }
+@media print { .cab { position: absolute; } }
+/* Lo que se recorre con el teclado no queda debajo de la barra */
+a, button, input, summary { scroll-margin-block: 96px 16px; }
 
 /* Descargar: los sellos de las tiendas, los dos del mismo alto (--s) y separados un cuarto de ese alto.
    En celular queda solo su tienda (data-tienda lo pone Layout.astro); en computadora, las dos */
@@ -91,8 +115,7 @@ svg, img, video { display: block; max-width: 100%; }
 .btn:hover { background: var(--tinta); }
 .btn:active { transform: scale(.96); }
 
-/* Portada de una página interna: el color del módulo que le pongas (data-modulo). La cabecera va antes de <main> y queda encima */
-.cab:not(.fija) { position: absolute; inset: 0 0 auto; z-index: 2; }
+/* Portada de una página interna: el color del módulo que le pongas (data-modulo). */
 .tapa { --barra: var(--m); padding-top: 80px; background: var(--m); border-radius: 0 0 40px 40px; }
 .tapa h1 { font-weight: 900; font-size: clamp(46px, 12.5vw, 60px); line-height: .96; letter-spacing: -.03em; }
 @media (min-width: 900px) { .tapa { border-radius: 0 0 56px 56px; } .tapa h1 { font-size: clamp(56px, 6vw, 88px); } }

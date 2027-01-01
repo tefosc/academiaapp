@@ -1,11 +1,10 @@
 ---
-// Cabecera de todas las páginas. Una página nueva entra al menú con una línea aquí.
+// Cabecera de todas las páginas, siempre a la vista: "Descargar" queda a mano en cualquier punto. Una página nueva entra al menú con una línea aquí.
 interface Props {
-  fija?: boolean;
   /** A dónde baja "Descargar" en computadora; en celular siempre abre la tienda (Layout.astro) */
   descargar?: string;
 }
-const { fija = false, descargar = "/#descargar" } = Astro.props;
+const { descargar = "/#descargar" } = Astro.props;
 const menu = [
   ["Cómo funciona", "/#practica"],
   ["Tu examen", "/#examen"],
@@ -15,10 +14,16 @@ const menu = [
 const aqui = Astro.url.pathname;
 ---
 
-<header class:list={["cab", { fija }]}>
+<header class="cab">
   <a class="marca" href="/"><img src="/academia-favicon.svg" alt="" width="34" height="34" />AcademIA</a>
   <nav class="menu" aria-label="Principal">
     {menu.map(([t, h]) => <a href={h} aria-current={h === aqui ? "page" : undefined}>{t}</a>)}
   </nav>
   <a class="mini" href={descargar}>Descargar</a>
 </header>
+
+<script>
+  import { lente } from "../scripts/lente";
+  // Cuando la página ya se pintó
+  requestAnimationFrame(() => setTimeout(() => lente([...document.querySelectorAll<HTMLElement>(".cab > *")])));
+</script>

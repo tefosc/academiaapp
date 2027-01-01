@@ -1,9 +1,5 @@
 /* La portada: los cinco pasos y los bloques. El teléfono está en telefono.css; el panel de carreras, en selector.css. */
 
-.cab.fija { position: fixed; inset: 0 0 auto; z-index: 20; pointer-events: none; transition: translate .35s var(--sale); }
-.cab.fija > * { pointer-events: auto; }
-.cab.ida:not(:focus-within) { translate: 0 -110%; }
-
 /* ── Los pasos. Base (celular): cada uno es una sección con su color, su texto y su teléfono entero ── */
 .viaje { --fondo: var(--m); --forma: var(--f); }
 .viaje, .paso { --barra: var(--fondo); }
@@ -14,7 +10,7 @@
 .paso { position: relative; overflow: clip; padding: 56px var(--margen) 96px; background: var(--fondo); transition: background-color .7s var(--sale); }
 .paso + .paso { margin-top: -40px; border-radius: 40px 40px 0 0; }
 .paso:first-child { padding-top: 88px; }
-.dice { position: relative; z-index: 2; }
+.dice { position: relative; z-index: 2; scroll-margin-top: var(--libre); }
 .dice h2 { font-size: clamp(36px, 10vw, 46px); font-weight: 900; }
 .dice h2 span { display: block; }
 .dice > p:not(.aviso) { margin-top: 14px; font-size: 19px; line-height: 1.45; color: var(--azul); max-width: 34ch; }
@@ -106,7 +102,7 @@ h1 { width: 100%; font-size: var(--h1); font-weight: 900; letter-spacing: -.03em
   .js .viaje { --alto: clamp(400px, 52svh, 540px); }
   .js .dice { grid-column: 1; }
   .js .paso + .paso .dice { min-height: var(--alto); padding-block: 0; scroll-margin-top: calc(46svh - var(--alto) / 2); }
-  .js .paso:last-child .dice { box-sizing: content-box; padding-bottom: calc(42svh - var(--alto) / 2); } /* lo justo para que el teléfono siga entero con el último texto */
+  .js .paso:last-child .dice { box-sizing: content-box; padding-bottom: calc(50svh - var(--alto) / 2); } /* el teléfono no se va hasta que el último texto llega al centro: antes, el panda subiría detrás de la barra */
   .js .lado { grid-column: 2; grid-row: 1 / span 5; position: sticky; top: 0; pointer-events: none; }
   .js .lado.actual { z-index: 1; pointer-events: auto; }
   .js .fono { opacity: 0; visibility: hidden; transition: opacity 0s .4s, visibility 0s .4s; }
@@ -126,7 +122,7 @@ h1 { width: 100%; font-size: var(--h1); font-weight: 900; letter-spacing: -.03em
 @media (min-width: 1280px) { .lado { --arriba: 28px; } } /* aquí el panda cabe entre el menú y "Descargar" */
 
 /* ── Tu examen: una bolita por pregunta ── */
-#examen { padding: clamp(72px, 7vw, 96px) var(--margen); --c1: #1e3a8a; --c2: #f59e0b; --c3: #0d9488; --c4: #f5817a; --c5: #8fa9ea; }
+#examen { --aire: clamp(72px, 7vw, 96px); padding: var(--aire) var(--margen); scroll-margin-top: calc(var(--libre) - var(--aire)); --c1: #1e3a8a; --c2: #f59e0b; --c3: #0d9488; --c4: #f5817a; --c5: #8fa9ea; }
 #examen h2, .bloque h2, #descargar h2 { font-weight: 900; }
 .intro h2 { font-size: clamp(36px, 10vw, 46px); }
 .intro p { margin-top: 14px; font-size: 19px; color: var(--azul); }
@@ -144,7 +140,7 @@ h1 { width: 100%; font-size: var(--h1); font-weight: 900; letter-spacing: -.03em
 .reparto li:nth-child(1) { --c: var(--c1); } .reparto li:nth-child(2) { --c: var(--c2); } .reparto li:nth-child(3) { --c: var(--c3); } .reparto li:nth-child(4) { --c: var(--c4); } .reparto li:nth-child(5) { --c: var(--c5); }
 
 /* ── Bloques ── */
-.bloques { display: grid; gap: 14px; padding: 0 14px 14px; }
+.bloques { display: grid; gap: 14px; padding: 0 14px 14px; scroll-margin-top: var(--libre); }
 .bloque { position: relative; overflow: hidden; border-radius: 40px; padding: 34px 26px; }
 .bloque h2 { font-size: clamp(34px, 9vw, 44px); }
 .bloque h2 + p { margin-top: 12px; max-width: 34ch; }
@@ -220,7 +216,7 @@ mark { margin: 0 -.1em; padding: 0 .1em; color: inherit; background: linear-grad
 .por-subrayar mark:not(.ya) { background-size: 0 76%; }
 
 /* ── Cierre: el panda te espera sentado en el pie ── */
-#descargar { --barra: var(--m); position: relative; overflow-x: clip; padding: 72px var(--margen) 0; background: var(--m); border-radius: 40px 40px 0 0; transition: background-color .7s; }
+#descargar { --barra: var(--m); scroll-margin-top: 16px; position: relative; overflow-x: clip; padding: 72px var(--margen) 0; background: var(--m); border-radius: 40px 40px 0 0; transition: background-color .7s; }
 #descargar h2 { font-size: clamp(46px, 14.4vw, 120px); letter-spacing: -.04em; }
 #descargar > p { margin: 14px 0 24px; font: 700 23px/1.2 var(--titulo); color: var(--azul); }
 .espera { position: relative; z-index: 1; width: 210px; margin: 34px 0 -14px 6px; }
@@ -274,7 +270,7 @@ mark { margin: 0 -.1em; padding: 0 .1em; color: inherit; background: linear-grad
   .dichos blockquote { font-size: clamp(22px, 1.9vw, 27px); line-height: 1.24; }
   .dichos .largo { grid-column: 1 / -1; font-size: clamp(30px, 3vw, 43px); line-height: 1.28; }
 
-  #descargar { padding: 96px var(--margen) 104px; border-radius: 56px 56px 0 0; margin-inline: 0; }
+  #descargar { scroll-margin-top: 0; padding: 96px var(--margen) 104px; border-radius: 56px 56px 0 0; margin-inline: 0; }
   #descargar h2 { font-size: clamp(80px, 9vw, 132px); }
   #descargar > p { font-size: 28px; margin: 22px 0 32px; }
   .espera { position: absolute; right: max(7vw, 50% - 580px); bottom: -20px; width: min(25vw, 340px); margin: 0; }

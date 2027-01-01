@@ -1,5 +1,6 @@
 // El color de lo que está arriba de la pantalla sigue hasta la barra de estado del celular.
 // Safari (iOS 26 en adelante) toma el fondo de <body>; los demás navegadores, la etiqueta theme-color.
+// Si algo fijo del ancho de la pantalla toca los primeros 4 px, Safari usa ese color y no el de <body>: la cabecera empieza más abajo.
 // Cada sección dice su color con --barra (global.css y portada.css); si no lo dice, es el del papel.
 const velo = [11, 18, 32]; // lo que oscurece el fondo cuando se abre un panel: rgb(11 18 32 / .55)
 const secciones = [...document.querySelectorAll<HTMLElement>(".tapa, .paso, main > *, .pie")];
