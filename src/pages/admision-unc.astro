@@ -1,12 +1,16 @@
 ---
 import Layout from "../layouts/Layout.astro";
-
-const PLAY_URL = "https://play.google.com/store/apps/details?id=com.academia.unc";
-const APP_STORE_URL = "https://apps.apple.com/pe/app/academia-unc/id6783406120";
+import Tiendas from "../components/Tiendas.astro";
+import Cabecera from "../components/Cabecera.astro";
+import PandaDice from "../components/PandaDice.astro";
+import Pie from "../components/Pie.astro";
+import { areas, modulos } from "../data/modulos";
+import { PROCESO, vacantes } from "../data/proceso";
 
 /* ── Datos del proceso: esto es lo que se actualiza en cada ciclo ──
    Toda cifra sale de un documento oficial de la UNC (enlaces en `docs`). No poner fechas sin convocatoria publicada. */
 const REVISADO = { iso: "2026-12-24", texto: "24 de diciembre de 2026" };
+const PANDA_ESTADO = "Aún no hay fecha."; // lo que dice el panda sobre la tarjeta del proceso
 
 // El portal de inscripción redirige siempre a la convocatoria vigente, así que este enlace no caduca
 const PORTAL_URL = "https://admisionpregrado.unc.edu.pe/";
@@ -14,72 +18,28 @@ const CONVOCATORIA_URL = "https://www.unc.edu.pe/proceso-de-admision-2026-ii/";
 const CEPUNC_URL =
   "https://www.unc.edu.pe/2026/12/20/resultados-finales-cepunc-segundo-ciclo-regular-del-proceso-de-admision-2027-i-del-domingo-20-de-diciembre-del-2026/";
 
-// Cronograma y cronograma de pagos 2026-II
+// Cronograma y cronograma de pagos 2026-II. `hoja` es lo que muestra el calendario: día y mes en que empieza, y hasta cuándo.
+// `panda` resume el texto del paso, sin añadir nada
 const pasos = [
-  { fecha: "1 jul al 25 ago", titulo: "Pago e inscripción", texto: "Primero se paga en Tesorería (Cajamarca y filiales) o en el Centro de Idiomas, con fechas por letra. Con el voucher se llena el formulario web y se suben los requisitos en PDF." },
-  { fecha: "29 ago", titulo: "Examen especial", texto: "Solo para traslados, titulados y graduados, en la sede central. Son 30 preguntas de razonamiento en una hora." },
-  { fecha: "1 al 4 set", titulo: "Carné de postulante", texto: "Se imprime desde la web, en A4 y a color. Sin carné no entras al campus, y en el 2026-II hubo solo cuatro días para sacarlo." },
-  { fecha: "6 set", titulo: "Examen general y resultados", texto: "En la sede central y en cada filial. La lista de aptos salió el mismo día.", clave: true },
-  { fecha: "8 al 11 set", titulo: "Entrega de expedientes", texto: "Presencial y personal, únicamente en Cajamarca, con los documentos que declaraste al inscribirte." },
-  { fecha: "17 set", titulo: "Lista de ingresantes", texto: "Quedar apto no es lo último: el ingreso se confirma aquí, después de revisar tu expediente." },
+  { fecha: "1 jul al 25 ago", titulo: "Pago e inscripción", texto: "Primero se paga en Tesorería (Cajamarca y filiales) o en el Centro de Idiomas, con fechas por letra. Con el voucher se llena el formulario web y se suben los requisitos en PDF.", hoja: ["1", "julio", "hasta el 25 de agosto"], panda: "Primero se paga." },
+  { fecha: "29 ago", titulo: "Examen especial", texto: "Solo para traslados, titulados y graduados, en la sede central. Son 30 preguntas de razonamiento en una hora.", hoja: ["29", "agosto", ""], panda: "Este no es para todos." },
+  { fecha: "1 al 4 set", titulo: "Carné de postulante", texto: "Se imprime desde la web, en A4 y a color. Sin carné no entras al campus, y en el 2026-II hubo solo cuatro días para sacarlo.", hoja: ["1", "setiembre", "hasta el 4"], panda: "Sin carné no entras." },
+  { fecha: "6 set", titulo: "Examen general y resultados", texto: "En la sede central y en cada filial. La lista de aptos salió el mismo día.", hoja: ["6", "setiembre", ""], panda: "¡Este es el día!", clave: true },
+  { fecha: "8 al 11 set", titulo: "Entrega de expedientes", texto: "Presencial y personal, únicamente en Cajamarca, con los documentos que declaraste al inscribirte.", hoja: ["8", "setiembre", "hasta el 11"], panda: "Vas tú, en persona." },
+  { fecha: "17 set", titulo: "Lista de ingresantes", texto: "Quedar apto no es lo último: el ingreso se confirma aquí, después de revisar tu expediente.", hoja: ["17", "setiembre", ""], panda: "Recién aquí se confirma." },
 ];
 
-// Reglamento General del Proceso de Admisión (Res. C.U. 572-2025-UNC): carreras art. 32, preguntas por área arts. 34 y 35, puntajes art. 38.
-// La distribución coincide con los exámenes tomados de 2025-I a 2026-II.
-const areas = [
-  { id: "raz", nombre: "Razonamiento" },
-  { id: "mat", nombre: "Matemática" },
-  { id: "cie", nombre: "Ciencias" },
-  { id: "len", nombre: "Lenguaje y Literatura" },
-  { id: "soc", nombre: "Sociales" },
-];
-const modulos = [
-  { letra: "A", carreras: "Administración, Contabilidad, Economía e Ingenierías Civil, de Minas, de Sistemas, Geológica, Hidráulica y Sanitaria", n: [30, 30, 12, 10, 8] },
-  { letra: "B", carreras: "Medicina Humana y Medicina Veterinaria", n: [30, 10, 28, 12, 10] },
-  { letra: "C", carreras: "Derecho, Sociología, Turismo y Hotelería, y todas las especialidades de Educación", n: [30, 12, 12, 20, 16] },
-  { letra: "D", carreras: "Agronomía e Ingenierías Ambiental, Forestal, Zootecnista, en Agronegocios y en Industrias Alimentarias", n: [30, 16, 24, 12, 8] },
-  { letra: "E", carreras: "Biología y Biotecnología, Enfermería y Obstetricia", n: [30, 10, 28, 12, 10] },
+// Lo que vale cada respuesta (art. 38) y lo que dice el panda al tocarla. 60 preguntas de conocimientos por 6 son 360 puntos
+const puntajes = [
+  ["Razonamiento correcta", "+8", "Estas valen más."],
+  ["Conocimientos correcta", "+6", "Son 60: suman 360."],
+  ["Incorrecta", "−0,51", "Solo esta resta."],
+  ["En blanco", "0", "Ni suma ni resta."],
 ];
 
-// Tabla 02, Distribución de vacantes 2026-II (16 de julio de 2026): [carrera, ordinario, CEPUNC, total]
-type Fila = [string, number, number, number];
-const vacantes: { sede: string; filas: Fila[] }[] = [
-  {
-    sede: "Cajamarca",
-    filas: [
-      ["Administración", 23, 15, 50],
-      ["Agronomía", 17, 12, 40],
-      ["Biología y Biotecnología", 15, 7, 23],
-      ["Contabilidad", 22, 15, 50],
-      ["Derecho", 21, 13, 45],
-      ["Economía", 23, 15, 50],
-      ["Educación: Ciencias Naturales, Química y Biología", 13, 8, 25],
-      ["Educación: Primaria", 13, 8, 25],
-      ["Educación: Inglés y Español", 13, 8, 25],
-      ["Educación: Lenguaje y Literatura", 13, 8, 25],
-      ["Educación: Matemática y Física", 13, 8, 25],
-      ["Enfermería", 18, 11, 35],
-      ["Ingeniería Civil", 30, 18, 60],
-      ["Ingeniería de Minas", 17, 9, 30],
-      ["Ingeniería de Sistemas", 24, 13, 44],
-      ["Ingeniería en Industrias Alimentarias", 17, 10, 33],
-      ["Ingeniería Forestal", 12, 9, 30],
-      ["Ingeniería Geológica", 13, 8, 25],
-      ["Ingeniería Hidráulica", 14, 7, 24],
-      ["Ingeniería Zootecnista", 12, 8, 25],
-      ["Medicina Humana", 26, 14, 45],
-      ["Medicina Veterinaria", 13, 9, 30],
-      ["Obstetricia", 14, 9, 30],
-      ["Sociología", 13, 10, 33],
-      ["Turismo y Hotelería", 14, 10, 32],
-    ],
-  },
-  { sede: "Jaén", filas: [["Enfermería", 10, 6, 20], ["Ingeniería Civil", 11, 7, 23], ["Ingeniería Forestal", 15, 9, 30]] },
-  { sede: "Chota", filas: [["Contabilidad", 13, 11, 35], ["Enfermería", 25, 0, 35]] },
-  { sede: "Celendín", filas: [["Ingeniería Ambiental", 18, 9, 30], ["Ingeniería Sanitaria", 10, 5, 17]] },
-  { sede: "Cajabamba", filas: [["Ingeniería en Industrias Alimentarias", 10, 0, 15]] },
-  { sede: "Bambamarca", filas: [["Ingeniería en Agronegocios", 6, 4, 12]] },
-];
+// Carreras y preguntas por área de cada módulo: src/data/modulos.ts (no cambian en cada ciclo). Puntajes: art. 38 del reglamento.
+
+// Vacantes por carrera y sede: src/data/proceso.ts
 const suma = (i: 1 | 2 | 3) => vacantes.flatMap((v) => v.filas).reduce((t, f) => t + f[i], 0);
 const total = { ordinario: suma(1), cepunc: suma(2), todas: suma(3) };
 const otras = total.todas - total.ordinario - total.cepunc;
@@ -126,62 +86,66 @@ const jsonLd = {
 <Layout title={title} description={description}>
   <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
 
-  <header class="nav">
-    <div class="wrap nav-inner">
-      <a class="brand" href="/" aria-label="AcademIA, inicio">
-        <img src="/academia-logo.svg" alt="" width="36" height="36" />
-        <span class="wordmark">Academ<b>IA</b></span>
-      </a>
-      <div class="nav-right">
-        <nav class="nav-links" aria-label="En esta página">
-          <a href="#fechas">Fechas</a>
-          <a href="#examen">El examen</a>
-          <a href="#vacantes">Vacantes</a>
-          <a href="#documentos">Documentos</a>
-        </nav>
-        <a class="nav-cta" id="nav-cta" href="#descargar" data-ios={APP_STORE_URL} data-android={PLAY_URL}>Descargar</a>
-      </div>
-    </div>
-  </header>
-
+  <Cabecera descargar="#descargar" />
   <main id="contenido">
-    <section class="top">
+    <section class="tapa">
       <div class="wrap top-grid">
         <div>
-          <span class="kicker">Universidad Nacional de Cajamarca</span>
+          <p class="sitio">Universidad Nacional de Cajamarca</p>
           <h1>Examen de admisión UNC</h1>
           <p class="lead">Fechas, vacantes por carrera y cómo se reparte el puntaje, reunidos de los documentos que publica la universidad.</p>
+          <nav class="saltos" aria-label="En esta página">
+            <a href="#fechas">Fechas</a>
+            <a href="#examen">El examen</a>
+            <a href="#vacantes">Vacantes</a>
+            <a href="#documentos">Documentos</a>
+          </nav>
           <p class="rev">Revisado el <time datetime={REVISADO.iso}>{REVISADO.texto}</time></p>
         </div>
 
-        <aside class="estado" aria-labelledby="estado-t">
-          <h2 id="estado-t">Proceso 2027-I</h2>
-          <dl>
-            <div>
-              <dt>Examen general</dt>
-              <dd><strong class="espera">Sin fecha publicada.</strong> La web de la UNC todavía muestra la convocatoria 2026-II.</dd>
-            </div>
-            <div>
-              <dt>CEPUNC</dt>
-              <dd><strong class="listo">Resultados finales del 20 de diciembre.</strong> Si saliste apto, tienes que inscribirte en el proceso 2027-I o pierdes la vacante. <a href={CEPUNC_URL} target="_blank" rel="noopener">Ver resultados<span class="sr"> (se abre en otra pestaña)</span></a></dd>
-            </div>
-          </dl>
-          <a class="btn" href={PORTAL_URL} target="_blank" rel="noopener">Ir al portal oficial de la UNC<span class="sr"> (se abre en otra pestaña)</span></a>
-          <p class="nota">AcademIA es un proyecto independiente. La inscripción se hace solo en la web de la UNC.</p>
-        </aside>
+        <div class="tarjeta">
+          <PandaDice frase={PANDA_ESTADO} gesto="saluda" clase="en-tarjeta" izquierda />
+          <aside class="estado" aria-labelledby="estado-t">
+            <h2 id="estado-t">Proceso 2027-I</h2>
+            <dl>
+              <div>
+                <dt>Examen general</dt>
+                <dd><strong>Sin fecha publicada.</strong> La web de la UNC todavía muestra la convocatoria 2026-II.</dd>
+              </div>
+              <div>
+                <dt>CEPUNC</dt>
+                <dd><strong>Resultados finales del 20 de diciembre.</strong> Si saliste apto, tienes que inscribirte en el proceso 2027-I o pierdes la vacante. <a href={CEPUNC_URL} target="_blank" rel="noopener">Ver resultados<span class="sr"> (se abre en otra pestaña)</span></a></dd>
+              </div>
+            </dl>
+            <a class="btn" href={PORTAL_URL} target="_blank" rel="noopener">Ir al portal oficial de la UNC<span class="sr"> (se abre en otra pestaña)</span></a>
+            <p class="nota">AcademIA es un proyecto independiente. La inscripción se hace solo en la web de la UNC.</p>
+          </aside>
+        </div>
       </div>
     </section>
 
     <section class="sec" id="fechas">
-      <div class="wrap split">
-        <div class="split-head">
+      <div class="wrap">
+        <div class="titular">
           <h2>Cómo fue el último proceso</h2>
-          <p>Son las fechas del 2026-II. Sirven para saber qué viene después de qué, no para calcular las del 2027-I.</p>
-          <p>El proceso anterior, 2026-I, tuvo inscripciones del 2 de febrero al 26 de marzo y examen el 5 de abril.</p>
+          <div>
+            <p>Son las fechas del 2026-II. Sirven para saber qué viene después de qué, no para calcular las del 2027-I.</p>
+            <p>El proceso anterior, 2026-I, tuvo inscripciones del 2 de febrero al 26 de marzo y examen el 5 de abril.</p>
+          </div>
+        </div>
+        <div class="agenda">
+        <!-- El calendario acompaña a la lista en computadora: cambia de hoja con el paso que se está leyendo -->
+        <div class="calendario" aria-hidden="true">
+          <PandaDice frase={pasos[0].panda} clase="en-hoja" />
+          <div class="hoja-cal">
+            <p class="cal-p">Proceso {PROCESO}</p>
+            <div class="cal-f"><p class="cal-d">{pasos[0].hoja[0]}</p><p class="cal-m">{pasos[0].hoja[1]}</p><p class="cal-h">{pasos[0].hoja[2]}</p></div>
+          </div>
         </div>
         <ol class="pasos">
           {pasos.map((p) => (
-            <li class:list={["paso", { clave: p.clave }]}>
+            <li class:list={["paso", { clave: p.clave }]} data-hoja={JSON.stringify(p.hoja)} data-panda={p.panda}>
+              {p.clave && <PandaDice frase={p.panda} gesto="salta" clase="en-examen" izquierda />}
               <span class="paso-f">{p.fecha}</span>
               <div>
                 <h3>{p.titulo}</h3>
@@ -190,6 +154,7 @@ const jsonLd = {
             </li>
           ))}
         </ol>
+        </div>
       </div>
     </section>
 
@@ -200,12 +165,12 @@ const jsonLd = {
           <p>Cada pregunta tiene cinco alternativas. Las de razonamiento valen más que las de conocimientos, y equivocarse resta.</p>
         </div>
 
-        <dl class="puntos">
-          <div><dt>Razonamiento correcta</dt><dd>+8</dd></div>
-          <div><dt>Conocimientos correcta</dt><dd>+6</dd></div>
-          <div><dt>Incorrecta</dt><dd>−0,51</dd></div>
-          <div><dt>En blanco</dt><dd>0</dd></div>
-        </dl>
+        <div class="puntaje">
+          <PandaDice frase="Solo una resta." luego="Toca uno y te cuento." clase="en-puntos" izquierda />
+          <dl class="puntos">
+            {puntajes.map(([que, vale, panda]) => <div data-panda={panda}><dt>{que}</dt><dd>{vale}</dd></div>)}
+          </dl>
+        </div>
 
         <h3 class="mod-t">Qué pesa en cada módulo</h3>
         <p class="mod-p">Tu carrera define tu módulo. Todos responden 30 preguntas de razonamiento, que suman 240 de los 600 puntos. Lo que cambia es el resto.</p>
@@ -215,7 +180,7 @@ const jsonLd = {
         </ul>
         <ul class="mods">
           {modulos.map((m) => (
-            <li class="mod">
+            <li class="mod" data-modulo={m.letra}>
               <div>
                 <h4>Módulo {m.letra}</h4>
                 <p>{m.carreras}</p>
@@ -284,29 +249,33 @@ const jsonLd = {
 
     <section class="sec" id="preguntas">
       <div class="wrap split">
-        <div class="split-head"><h2>Preguntas frecuentes</h2></div>
+        <div class="split-head fija">
+          <h2>Preguntas frecuentes</h2>
+          <!-- En corto: al abrir una pregunta, el cartel del panda da la respuesta en una línea -->
+          <div class="corto" aria-hidden="true"><PandaDice clase="en-cartel" /><p>Pregunta con confianza.</p></div>
+        </div>
         <div class="faq">
-          <details>
+          <details data-panda="Todavía sin fecha.">
             <summary>¿Cuándo es el examen de admisión UNC 2027-I?</summary>
             <p>La UNC no ha publicado la fecha del examen general al {REVISADO.texto}. Los dos exámenes generales de 2026 fueron el domingo 5 de abril y el domingo 6 de setiembre.</p>
           </details>
-          <details>
+          <details data-panda="100 de 600, y no asegura la vacante.">
             <summary>¿Cuál es el puntaje mínimo para ingresar?</summary>
             <p>El reglamento exige al menos 100 puntos de 600, pero llegar a 100 no asegura la vacante. Se ingresa por orden de mérito hasta cubrir las plazas de cada carrera, así que el corte real cambia en cada proceso.</p>
           </details>
-          <details>
+          <details data-panda="Cinco papeles, y a tiempo.">
             <summary>¿Qué documentos presentan los postulantes aptos?</summary>
             <p>En la modalidad ordinaria: constancia de pago original, documento de identidad vigente, certificado de estudios de primero a quinto de secundaria con código QR, y dos declaraciones juradas que se descargan del sistema de admisión. Quien no los entrega a tiempo no es considerado ingresante.</p>
           </details>
-          <details>
+          <details data-panda="Dos exámenes, un promedio.">
             <summary>¿En qué se diferencia el CEPUNC del examen ordinario?</summary>
             <p>El CEPUNC es el centro preuniversitario de la UNC. Sus estudiantes rinden dos exámenes, la nota final es el promedio de ambos y compiten por alrededor del 30% de las vacantes. Si no alcanzan plaza, todavía pueden postular en el proceso general.</p>
           </details>
-          <details>
+          <details data-panda="Mejor descarta y marca.">
             <summary>¿Conviene dejar preguntas en blanco?</summary>
             <p>Una incorrecta resta 0,51 puntos y una correcta suma 6 u 8. Con cinco alternativas, marcar al azar suma más de lo que resta en promedio, y descartar opciones mejora esa cuenta.</p>
           </details>
-          <details>
+          <details data-panda="Sí, el examen se toma también ahí.">
             <summary>¿Puedo postular desde una filial?</summary>
             <p>Sí. El examen general se toma en Cajamarca y en cada filial. En el 2026-II, la entrega de expedientes de quienes quedaron aptos fue solo en Cajamarca.</p>
           </details>
@@ -320,186 +289,254 @@ const jsonLd = {
           <h2>Practica con preguntas de exámenes pasados de la UNC</h2>
           <p>AcademIA tiene simulacros de 90 preguntas por módulo y te muestra qué temas te están restando puntos. Gratis en iOS y Android.</p>
         </div>
-        <div class="stores">
-          <a class="store" href={APP_STORE_URL}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
-            <span><small>Descargar en el</small><b>App Store</b></span>
-          </a>
-          <a class="store" href={PLAY_URL}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924z"/><path fill="#34A853" d="M13.544 10.989l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973z"/><path fill="#EA4335" d="M13.544 13.056l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"/><path fill="#FBBC04" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594z"/></svg>
-            <span><small>DISPONIBLE EN</small><b>Google Play</b></span>
-          </a>
-        </div>
+        <Tiendas />
+        <PandaDice frase="¿Practicamos?" gesto="baila" clase="en-pie" izquierda />
       </div>
     </section>
   </main>
 
-  <footer class="pie">
-    <div class="wrap pie-in">
-      <p>Proyecto independiente, no oficial de la UNC.</p>
-      <nav aria-label="Legal"><a href="/">Inicio</a><a href="/docs/terms-of-use/">Términos</a><a href="/docs/privacy-policy/">Privacidad</a></nav>
-      <p>© 2026 AcademIA</p>
-    </div>
-  </footer>
+  <Pie />
 
-  <script is:inline>
-    /* "Descargar": en el móvil va directo a su tienda, igual que en la portada; en computadora baja a los dos botones */
-    (function () {
-      var cta = document.getElementById('nav-cta'), ua = navigator.userAgent;
-      /* iPadOS se presenta como Mac; se distingue por la pantalla táctil */
-      var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      var store = isIOS ? cta.getAttribute('data-ios') : /Android/i.test(ua) ? cta.getAttribute('data-android') : null;
-      if (store) cta.setAttribute('href', store);
-    })();
+  <script>
+    const uno = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
+    const todos = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dice = (n: Element, detail: object) => n.dispatchEvent(new CustomEvent("dice", { detail }));
+
+    /* El calendario muestra el último paso que ya pasó la mitad de la pantalla */
+    const pasos = todos(".paso");
+    const hoja = uno(".cal-f");
+    const pasados = new Set<Element>();
+    let actual = 0;
+    pasos[0].classList.add("va");
+    const ojo = new IntersectionObserver((es) => {
+      es.forEach((e) => pasados[e.isIntersecting ? "add" : "delete"](e.target));
+      const n = Math.max(0, pasos.findLastIndex((p) => pasados.has(p)));
+      if (n === actual) return;
+      const baja = n > actual ? 1 : -1;
+      actual = n;
+      const p = pasos[n];
+      pasos.forEach((x) => x.classList.toggle("va", x === p));
+      (JSON.parse(p.dataset.hoja!) as string[]).forEach((v, i) => (hoja.children[i].textContent = v));
+      if (!quieto) hoja.animate([{ transform: `translateY(${baja * 34}%)`, opacity: 0, filter: "blur(6px)" }, { transform: "none", opacity: 1, filter: "blur(0)" }], { duration: 360, easing: "cubic-bezier(.2,.8,.2,1)" });
+      dice(uno(".en-hoja"), { frase: p.dataset.panda, gesto: p.classList.contains("clave") ? "salta" : undefined });
+    }, { rootMargin: "9999px 0px -50% 0px" });
+    pasos.forEach((p) => ojo.observe(p));
+
+    /* Cada puntaje, explicado por el panda */
+    const toca = (e: Event) => {
+      const t = (e.target as Element).closest<HTMLElement>(".puntos > div");
+      if (!t) return;
+      const vale = uno("dd", t).textContent!;
+      dice(uno(".en-puntos"), { frase: t.dataset.panda, cara: vale[0] === "+" ? "feliz" : vale === "0" ? "atento" : "duda", gesto: e.type === "click" && vale === "+8" ? "salta" : undefined });
+    };
+    uno(".puntos").addEventListener("click", toca);
+    if (matchMedia("(hover: hover)").matches) uno(".puntos").addEventListener("pointerover", toca);
+
+    /* La respuesta en corto de la última pregunta abierta */
+    const cartel = uno(".corto > p");
+    const inicio = cartel.textContent!;
+    todos<HTMLDetailsElement>(".faq details").forEach((d) => d.addEventListener("toggle", () => {
+      const v = d.open ? d.dataset.panda! : todos<HTMLDetailsElement>(".faq details[open]").at(-1)?.dataset.panda ?? inicio;
+      if (cartel.textContent === v) return;
+      cartel.textContent = v;
+      if (!quieto) cartel.animate([{ opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" });
+      if (d.open) dice(uno(".en-cartel"), { gesto: "idea" });
+    }));
   </script>
 </Layout>
 
 <style>
-/* Mismas bases que la portada: barra, botones y tipografía */
-.wrap { max-width: 1200px; margin: 0 auto; padding-inline: clamp(16px, 5vw, 64px); }
-h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 700; letter-spacing: -.01em; text-wrap: balance; margin: 0; }
-p, dl, dd, ul, ol { margin: 0; padding: 0; }
-ul, ol { list-style: none; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
-main p a, main dd a, address a { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+/* Mismos colores, letra y bloques que la portada */
+.wrap { padding-inline: var(--margen); }
+main p a, main dd a, address a { color: var(--azul); text-underline-offset: 3px; }
 
-/* Barra */
-.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: rgba(247, 246, 243, .94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
-.nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 68px; }
-.brand { display: flex; align-items: center; gap: 11px; }
-.brand img { border-radius: 8px; flex: none; }
-.wordmark { font-family: var(--f-display); font-weight: 700; font-size: 21px; }
-.wordmark b { color: var(--teal-ink); }
-.nav-right, .nav-links { display: flex; align-items: center; gap: 28px; }
-.nav-links a { font-size: 14px; font-weight: 500; color: var(--muted); }
-.nav-links a:hover { color: var(--ink); }
-.nav-cta { font-size: 14px; font-weight: 700; color: var(--paper); background: var(--navy); padding: 9px 16px; border-radius: 10px; }
-.nav-cta:hover { background: var(--navy-deep); }
+/* Título y estado del proceso, con el panda sentado en la tarjeta */
+.top-grid { display: grid; gap: 40px; padding-block: 28px 28px; }
+.sitio { font: 700 19px/1.2 var(--titulo); color: var(--azul); }
+.tapa h1 { margin: 12px 0 20px; }
+.lead { font-size: 19px; line-height: 1.45; max-width: 32em; color: var(--azul); }
+.saltos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.saltos a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 24px; background: #fff; color: var(--azul); font: 700 17px/1 var(--titulo); text-decoration: none; transition: background .15s, color .15s; }
+.saltos a:hover { background: var(--azul); color: #fff; }
+.rev { margin-top: 20px; font-size: 16px; color: var(--azul); }
+.tarjeta { position: relative; padding-top: 148px; }
+.estado { position: relative; background: #fff; border-radius: 40px; padding: 26px 18px 20px; }
+.estado h2 { font-size: clamp(32px, 3.2vw, 46px); font-weight: 900; margin: 0 8px 18px; }
+.estado dl { display: grid; gap: 10px; }
+.estado dl > div { border-radius: 26px; padding: 18px 20px 20px; background: var(--menta); }
+.estado dl > div:first-child { background: var(--crema); }
+.estado dt { font-size: 16px; font-weight: 600; }
+.estado dd { margin-top: 2px; font-size: 17px; text-wrap: pretty; }
+.estado strong { display: block; font: 800 23px/1.15 var(--titulo); margin-bottom: 6px; }
+.estado .btn { display: flex; margin-top: 14px; text-align: center; padding-block: 12px; line-height: 1.15; }
+.nota { margin: 14px 8px 4px; font-size: 16px; color: var(--gris); }
 
-/* Encabezado y estado del proceso */
-.top { padding-block: clamp(40px, 6vw, 80px); }
-.top-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
-.kicker { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--navy); }
-.kicker::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex: none; }
-h1 { font-size: clamp(40px, 5.4vw, 64px); line-height: 1.06; margin: 20px 0 22px; }
-.lead { font-size: clamp(17px, 1.6vw, 19px); color: var(--muted); max-width: 46ch; }
-.rev { margin-top: 20px; font-size: 14px; font-weight: 600; color: var(--teal-ink); }
-.estado { background: var(--paper-2); border: 1px solid var(--line); border-radius: 22px; padding: clamp(22px, 3vw, 32px); }
-.estado h2 { font-size: 26px; }
-.estado dl { margin-top: 8px; }
-.estado dl > div { padding-block: 16px; border-bottom: 1px solid var(--line); }
-.estado dt { font-size: 13px; font-weight: 600; color: var(--muted); }
-.estado dd { margin-top: 2px; font-size: 16px; }
-.estado strong { display: block; font-family: var(--f-display); font-size: 19px; line-height: 1.35; }
-.espera { color: var(--gold-ink); }
-.listo { color: var(--teal-ink); }
-.btn { display: block; margin-top: 22px; padding: 14px 20px; border-radius: 12px; background: var(--navy); color: var(--paper); font-weight: 700; text-align: center; }
-.btn:hover { background: var(--navy-deep); }
-.nota { margin-top: 12px; font-size: 13px; color: var(--muted); }
+/* Secciones: las de color son bloques */
+.sec { padding-block: clamp(72px, 7vw, 96px); scroll-margin-top: 0; }
+.alt { margin-inline: 14px; border-radius: 40px; background: var(--celeste); padding-block: clamp(48px, 7vw, 88px); }
+.alt .wrap { padding-inline: calc(var(--margen) - 6px); }
+.sec h2 { font-size: clamp(38px, 5.4vw, 84px); font-weight: 900; }
+.split { display: grid; gap: 32px; align-items: start; }
+.split-head > p { margin-top: 18px; }
+.fuente, .split-head > .fuente { margin-top: 24px; font-size: 16px; color: var(--gris); }
 
-/* Secciones */
-.sec { padding-block: clamp(56px, 8vw, 104px); border-top: 1px solid var(--line); scroll-margin-top: 68px; }
-.alt { background: var(--paper-2); }
-.sec h2 { font-size: clamp(28px, 3.2vw, 40px); line-height: 1.12; }
-.split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(28px, 6vw, 88px); align-items: start; }
-.split-head > p { margin-top: 14px; color: var(--muted); }
-.fuente, .split-head > .fuente { margin-top: 20px; font-size: 14px; color: var(--muted); }
+/* El panda, sentado en el borde de cada cosa que explica */
+.tarjeta :global(.en-tarjeta) { top: -30px; right: 28px; width: 148px; }
+.paso, .puntaje, .corto, .calendario { position: relative; }
+.paso :global(.en-examen) { right: 18px; bottom: calc(100% - 7px); width: 112px; }
+.clave { margin-top: 118px; }
+.paso :global(.globo), .calendario :global(.globo) { background: var(--celeste); } /* sobre el fondo claro, el globo blanco no se ve */
+.puntaje :global(.en-puntos) { right: 20px; bottom: calc(100% - 8px); width: 118px; }
+.corto :global(.en-cartel) { left: 24px; bottom: calc(100% - 8px); width: 124px; }
+.cierre :global(.en-pie) { position: relative; width: 190px; margin: 26px 0 -14px auto; }
+
+/* Calendario: solo en computadora, al lado de la lista */
+.calendario { display: none; }
+.hoja-cal { overflow: hidden; border-radius: 40px; background: #b9caf3; color: var(--azul); text-align: center; font-family: var(--titulo); }
+.cal-p { padding: 16px; background: var(--azul); color: #fff; font-size: 20px; font-weight: 700; line-height: 1.2; }
+.cal-f { padding: 34px 20px 28px; }
+.cal-d { font-size: clamp(150px, 15vw, 212px); font-weight: 900; line-height: .74; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.cal-m { margin-top: 26px; font-size: 36px; font-weight: 800; line-height: 1; }
+.cal-h { min-height: 1.3em; margin-top: 8px; font-size: 20px; font-weight: 600; line-height: 1.3; }
+
+/* Cartel con la respuesta en corto */
+.corto { margin-top: 148px; border-radius: 32px; padding: 24px 26px; background: #b9caf3; }
+.corto > p { margin: 0; font: 800 28px/1.1 var(--titulo); color: var(--azul); text-wrap: balance; }
 
 /* Pasos */
-.paso { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 20px; padding-block: 20px; border-bottom: 1px solid var(--line); }
-.paso:first-child { padding-top: 0; }
-.paso-f { font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; padding-top: 1px; }
-.paso h3 { font-size: 19px; line-height: 1.35; }
-.paso p { margin-top: 4px; color: var(--muted); }
-.clave { background: var(--navy); color: var(--on-dark); border-radius: 16px; border: 0; padding: 22px; margin: 0 -22px; }
-.clave .paso-f { color: var(--gold); }
-.clave p { color: var(--on-dark-muted); }
+.titular p { margin-top: 18px; }
+.agenda { margin-top: 36px; }
+.pasos { display: grid; gap: 28px; }
+.paso { display: grid; gap: 12px; align-items: start; }
+.paso-f { transition: background-color .3s, color .3s; justify-self: start; min-height: 48px; padding: 8px 18px; border-radius: 24px; background: #b9caf3; color: var(--azul); display: grid; place-items: center; text-align: center; font: 800 20px/1.1 var(--titulo); }
+.paso h3 { font-size: 26px; line-height: 1.1; }
+.paso p { margin-top: 6px; }
+.clave { background: var(--azul); color: #fff; border-radius: 36px; padding: 24px; margin-inline: -8px; }
+.clave h3 { color: #fff; }
+.clave .paso-f { background: var(--ambar); color: var(--ambar-t); }
 
 /* Examen */
-.ex-head p, .mod-p { margin-top: 14px; color: var(--muted); max-width: 62ch; }
-.puntos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 32px; border-block: 1px solid var(--line); }
-.puntos > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 20px 16px 20px 0; }
-.puntos > div + div { border-left: 1px solid var(--line); padding-left: 20px; }
-.puntos dt { font-size: 14px; color: var(--muted); }
-.puntos dd { font-family: var(--f-display); font-weight: 700; font-size: clamp(30px, 4vw, 44px); line-height: 1.15; }
-.mod-t { margin-top: 56px; font-size: 24px; }
-.leyenda { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 24px; font-size: 14px; }
-.leyenda li { display: flex; align-items: center; gap: 8px; }
-.leyenda i { width: 12px; height: 12px; border-radius: 3px; }
-.mods { margin-top: 12px; }
-.mod { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px 32px; align-items: center; padding-block: 18px; border-top: 1px solid var(--line); }
-.mod h4 { font-size: 19px; line-height: 1.3; color: var(--navy); }
-.mod p { margin-top: 2px; font-size: 15px; line-height: 1.5; color: var(--muted); }
-.barra { display: flex; gap: 2px; border-radius: 10px; overflow: hidden; }
-.barra li { flex-basis: 0; min-width: 0; height: 44px; display: grid; place-items: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.raz { background: var(--navy); color: #fff; }
-.mat { background: var(--gold); color: var(--ink); }
-.cie { background: var(--teal-ink); color: #fff; }
-.len { background: #B4472F; color: #fff; }
-.soc { background: #D9D4C7; color: var(--ink); }
+.ex-head p, .mod-p { margin-top: 18px; max-width: 36em; }
+.puntaje { margin-top: 160px; }
+.puntos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+:global(.js) .puntos > div { cursor: pointer; }
+.puntos > div { display: flex; flex-direction: column-reverse; justify-content: space-between; gap: 18px; border-radius: 30px; padding: 20px; min-height: clamp(170px, 19vw, 260px); background: var(--azul); color: #fff; }
+.puntos > div:nth-child(2) { background: var(--azul-2); }
+.puntos > div:nth-child(3) { background: #f5a19b; color: #450a0a; }
+.puntos > div:nth-child(4) { background: #fff; color: var(--azul); }
+.puntos dt { font: 700 18px/1.15 var(--titulo); }
+.puntos dd { font: 900 clamp(48px, 7vw, 116px)/.85 var(--titulo); letter-spacing: -.05em; }
+.mod-t { margin-top: 72px; font-size: clamp(30px, 3.6vw, 52px); }
+.leyenda { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 28px; font-weight: 600; font-size: 16px; }
+.leyenda li { display: flex; align-items: center; gap: 10px; }
+.leyenda i { width: 22px; height: 22px; border-radius: 50%; }
+.mods { margin-top: 26px; display: grid; gap: 12px; }
+.mod { display: grid; gap: 16px 40px; align-items: center; padding: 22px; border-radius: 30px; background: #fff; }
+.mod h4 { display: inline-block; padding: 8px 16px; border-radius: 18px; background: var(--m); font-size: 24px; }
+.mod p { margin-top: 10px; font-size: 16px; line-height: 1.4; }
+.barra { display: flex; gap: 4px; }
+.barra li { flex-basis: 0; min-width: 0; height: 56px; border-radius: 16px; display: grid; place-items: center; font: 800 20px/1 var(--titulo); }
+/* Un color por materia, los mismos de la portada */
+.raz { background: var(--azul); color: #fff; }
+.mat { background: var(--ambar); color: var(--ambar-t); }
+.cie { background: #0f766e; color: #fff; }
+.len { background: #f5817a; color: #3b0707; }
+.soc { background: #8fa9ea; color: var(--tinta); }
 
 /* Vacantes */
-.fija { position: sticky; top: 100px; }
-.tot { margin-top: 24px; border-top: 1px solid var(--line); }
-.tot > div { display: flex; justify-content: space-between; gap: 20px; padding-block: 12px; border-bottom: 1px solid var(--line); font-size: 15px; }
-.tot dd { font-family: var(--f-display); font-weight: 700; font-size: 22px; line-height: 1.2; }
-.tabla { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
-.tabla th { text-align: left; font-weight: 400; }
-.tabla td, .tabla thead th:not(:first-child) { text-align: right; width: 88px; }
-.tabla thead th { font-size: 13px; font-weight: 600; color: var(--muted); padding-bottom: 8px; }
-.tabla tbody tr:not(.sede) > * { padding-block: 9px; border-bottom: 1px solid var(--line); }
-.tabla .sede th { font-family: var(--f-display); font-weight: 700; font-size: 19px; padding: 28px 0 8px; border-bottom: 2px solid var(--navy); }
-.tabla tbody:first-of-type .sede th { padding-top: 8px; }
+.tot { margin-top: 26px; display: grid; gap: 8px; }
+.tot > div { display: flex; justify-content: space-between; align-items: center; gap: 20px; border-radius: 24px; padding: 14px 22px; background: var(--celeste); font-size: 16px; line-height: 1.35; }
+.tot > div:first-child { background: var(--azul); color: #fff; }
+.tot dd { font: 900 38px/1 var(--titulo); }
+.tabla { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 16px; font-variant-numeric: tabular-nums; }
+.tabla th { text-align: left; font-weight: 500; }
+.tabla td, .tabla thead th:not(:first-child) { text-align: right; width: 60px; }
+.tabla thead th { font-size: 14px; font-weight: 600; color: var(--gris); padding: 0 8px 10px 0; }
+.tabla thead th:first-child { padding-left: 12px; }
+.tabla tbody tr:not(.sede) > * { padding: 10px 8px 10px 0; }
+.tabla tbody tr:not(.sede) > :first-child { padding-left: 12px; }
+.tabla tbody tr:nth-child(odd):not(.sede) > * { background: #eaeffb; }
+.tabla tbody tr > :first-child { border-radius: 14px 0 0 14px; }
+.tabla tbody tr > :last-child { border-radius: 0 14px 14px 0; }
+.tabla .sede th { font: 800 28px/1.1 var(--titulo); color: var(--azul); padding: 36px 12px 10px; }
+.tabla tbody:first-of-type .sede th { padding-top: 10px; }
 
 /* Documentos */
-address { margin-top: 24px; font-style: normal; font-size: 15px; }
-address strong { display: block; }
-.docs li { border-bottom: 1px solid var(--line); }
-.docs li:first-child { border-top: 1px solid var(--line); }
-.docs a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-block: 18px; font-family: var(--f-display); font-weight: 700; font-size: 19px; }
-.docs a:hover span { color: var(--navy); text-decoration: underline; text-underline-offset: 4px; }
-.docs small { font-family: var(--f-body); font-weight: 400; font-size: 14px; color: var(--muted); text-align: right; }
+#documentos { background: #ffdc94; }
+address { margin-top: 26px; font-style: normal; }
+address strong { display: block; font: 800 21px/1.3 var(--titulo); }
+address a { display: inline-flex; align-items: center; min-height: 44px; }
+.docs { display: grid; gap: 10px; }
+.docs a { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 20px; min-height: 80px; padding: 16px 26px; border-radius: 28px; background: #fff; color: var(--azul); text-decoration: none; transition: background .15s; }
+.docs a:hover { background: #fff5df; }
+.docs span:first-child { font: 800 22px/1.2 var(--titulo); }
+.docs small { font-size: 16px; color: var(--gris); }
 
 /* Preguntas */
-.faq details { border-bottom: 1px solid var(--line); }
-.faq details:first-child { border-top: 1px solid var(--line); }
-.faq summary { cursor: pointer; padding-block: 18px; font-weight: 600; font-size: 18px; }
-.faq summary::marker { color: var(--gold-ink); }
-.faq details p { padding-bottom: 20px; color: var(--muted); max-width: 62ch; }
+.faq { display: grid; gap: 10px; }
+.faq details { border-radius: 28px; background: var(--celeste); }
+.faq details[open] { background: #a9eae0; }
+.faq summary { cursor: pointer; padding: 20px 26px; font: 700 21px/1.2 var(--titulo); border-radius: 28px; color: var(--azul); }
+.faq details p { padding: 0 26px 24px; max-width: 36em; }
 
-/* Cierre y pie */
-.cierre { background: var(--navy-deep); color: var(--on-dark); padding-block: clamp(56px, 7vw, 88px); }
-.cierre-in { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 32px; }
-.cierre-in > div:first-child { flex: 1 1 380px; }
-.cierre h2 { font-size: clamp(28px, 3.4vw, 42px); line-height: 1.12; }
-.cierre p { margin-top: 14px; color: var(--on-dark-muted); max-width: 52ch; }
-.stores { display: flex; flex-wrap: wrap; gap: 12px; }
-.store { display: inline-flex; align-items: center; gap: 11px; padding: 11px 20px 11px 16px; border-radius: 14px; background: var(--paper); color: var(--ink); transition: transform .2s var(--ease), background .2s; }
-.store:hover { transform: translateY(-2px); background: #fff; }
-.store svg { width: 26px; height: 26px; flex: none; }
-.store small { display: block; font-size: 11px; line-height: 1.1; opacity: .85; letter-spacing: .02em; }
-.store b { display: block; font-size: 17px; line-height: 1.2; font-weight: 700; }
-.pie { padding-block: 28px; font-size: 14px; color: var(--muted); }
-.pie-in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; }
-.pie nav { display: flex; gap: 20px; }
-.pie a:hover { color: var(--navy); text-decoration: underline; }
+/* Cierre */
+.cierre { position: relative; background: #b9caf3; padding-block: clamp(56px, 7vw, 96px) 40px; margin-bottom: -40px; border-radius: 40px 40px 0 0; }
+.cierre-in { display: grid; gap: 30px; justify-items: start; }
+.cierre-in :global(.bajar) { width: 100%; }
+.cierre h2 { font-size: clamp(38px, 5.4vw, 84px); font-weight: 900; max-width: 14em; }
+.cierre p { margin-top: 18px; max-width: 34em; font-size: 19px; color: var(--azul); }
 
-@media (max-width: 860px) {
-  .nav-links { display: none; }
-  .top-grid, .split, .mod { grid-template-columns: minmax(0, 1fr); }
-  .fija { position: static; }
+@media (max-width: 350px) {
+  .tabla { font-size: 15px; }
+  .tabla td, .tabla thead th:not(:first-child) { width: 48px; }
+  .tabla thead th { font-size: 12px; padding-right: 6px; }
+  .tabla thead th:first-child, .tabla tbody tr:not(.sede) > :first-child { padding-left: 8px; }
 }
-@media (max-width: 560px) {
-  .paso { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-  .clave { margin-inline: calc(-1 * clamp(16px, 5vw, 64px)); border-radius: 0; padding-inline: clamp(16px, 5vw, 64px); }
-  .puntos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .puntos > div { padding-block: 16px; }
-  .puntos > div:nth-child(3) { border-left: 0; padding-left: 0; }
-  .puntos > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
-  .tabla { font-size: 14px; }
-  .tabla td, .tabla thead th:not(:first-child) { width: 62px; }
-  .tabla thead th { font-size: 12px; }
-  .barra li { font-size: 13px; }
+@media (min-width: 600px) {
+  .paso { grid-template-columns: 172px minmax(0, 1fr); gap: 24px; }
+  .paso-f { justify-self: stretch; min-height: 64px; border-radius: 22px; }
+  .clave { margin-inline: -24px; border-radius: 40px; }
+  .puntos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .puntos > div { padding: 24px; border-radius: 36px; }
+  .mod { padding: 26px 30px; }
+  .barra li { height: 72px; border-radius: 20px; font-size: 26px; }
+  .tabla { font-size: 17px; }
+  .tabla td, .tabla thead th:not(:first-child) { width: 92px; }
+  .tabla thead th { font-size: 16px; padding-right: 20px; }
+  .tabla thead th:first-child, .tabla tbody tr:not(.sede) > :first-child { padding-left: 20px; }
+  .tabla tbody tr:not(.sede) > * { padding-right: 20px; }
+  .tabla .sede th { padding-inline: 20px; }
+}
+@media (min-width: 900px) {
+  .top-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: clamp(36px, 5vw, 80px); align-items: center; padding-block: 12px 56px; }
+  .top-grid > div:first-child { padding-bottom: 12px; }
+  .lead { font-size: 21px; }
+  .tarjeta { padding-top: 190px; }
+  .tarjeta :global(.en-tarjeta) { top: -36px; right: 44px; width: 190px; }
+  .titular { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 88px); align-items: end; }
+  .titular div { padding-bottom: 8px; }
+  .titular p:first-child { margin-top: 0; }
+  .agenda { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 88px); margin-top: 48px; }
+  .calendario { display: block; position: sticky; top: calc(50svh - 130px); align-self: start; width: min(100%, 400px); margin-top: 176px; }
+  .calendario :global(.en-hoja) { left: 50%; bottom: calc(100% - 9px); width: 156px; margin-left: -110px; }
+  .paso.va:not(.clave) .paso-f { background: var(--azul); color: #fff; }
+  .paso :global(.en-examen) { display: none; }
+  .clave { margin-top: 0; }
+  .puntaje { margin-top: 48px; }
+  .puntaje :global(.en-puntos) { right: 5%; width: 164px; }
+  .ex-head { padding-right: 260px; min-height: 190px; }
+  .ex-head p { max-width: min(36em, 100% - 160px); } /* deja sitio al panda y su globo */
+  .corto { margin-top: 196px; padding: 32px 36px; border-radius: 40px; min-height: 148px; display: grid; align-items: center; }
+  .corto > p { font-size: 40px; }
+  .corto :global(.en-cartel) { left: 40px; width: 160px; }
+  .cierre h2 { max-width: 10.5em; }
+  .cierre :global(.en-pie) { position: absolute; right: max(5vw, 50% - 600px); bottom: 38px; width: min(23vw, 290px); margin: 0; }
+  .estado { padding: 32px 28px 26px; border-radius: 48px; }
+  .alt { margin-inline: 20px; border-radius: 56px; }
+  .split, .mod { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .split { gap: clamp(32px, 6vw, 88px); }
+  .fija { position: sticky; top: 40px; }
+  .cierre { border-radius: 56px 56px 0 0; margin-bottom: -56px; padding-bottom: calc(96px + 56px); }
 }
 </style>

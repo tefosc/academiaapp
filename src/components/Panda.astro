@@ -1,0 +1,71 @@
+---
+// El panda de la app, pieza por pieza y sin redibujar: MiAppTesis, src/components/onboarding/PandaMascot.js,
+// con los atuendos de src/data/pandaOutfits.js. Sale quieto y sonriendo desde el servidor;
+// lo mueve src/scripts/panda.ts.
+import atuendos from "../data/atuendos.json";
+
+const TINTA = "#2b2f40";
+const PELO = "#ffffff";
+const ALMOHADILLA = "#8799ce";
+const PLANTA = "#5d6377";
+const PUPILA = "#20232f";
+const RUBOR = "#ff9cb0";
+const LENGUA = "#f2728d";
+const LENTES = "#2f6bed";
+
+const oval = (x: number, y: number, a: number, b: number, color: string, mas = "") =>
+  `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${color}"${mas}/>`;
+const bola = (x: number, y: number, r: number, color: string, mas = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"${mas}/>`;
+const trazo = (d: string, ancho: number, color = TINTA) =>
+  `<path d="${d}" stroke="${color}" stroke-width="${ancho}" stroke-linecap="round" fill="none"/>`;
+
+type Atuendo = { gorro?: string; pecho?: string; manga?: string; cejas: boolean };
+/** `atuendo`: con qué sale vestido desde el servidor (clave de atuendos.json). `solo`: no se cambia de ropa, así pesa menos */
+const { atuendo, solo } = Astro.props as { atuendo?: string; solo?: boolean };
+const ropa = Object.entries(atuendos as Record<string, Atuendo>).filter(([k]) => !solo || k === atuendo);
+const puesto = ropa.find(([k]) => k === atuendo)?.[1];
+const ve = (k: string) => (k === atuendo ? "visible" : "hidden");
+const oculto = (si: unknown) => (si ? ' visibility="hidden"' : "");
+
+const BRAZO =
+  `<path class="manga" d="M274 299L327 208" stroke="${puesto?.manga ?? TINTA}" stroke-width="40" stroke-linecap="round" fill="none"/>${bola(338, 196, 29.5, TINTA)}` +
+  `<g class="palma" opacity="0">${oval(338, 204, 13.7, 9.5, ALMOHADILLA)}${bola(323, 183, 5.1, ALMOHADILLA)}${bola(336, 177, 5.1, ALMOHADILLA)}${bola(348, 179, 5.1, ALMOHADILLA)}${bola(358, 190, 5.1, ALMOHADILLA)}</g>`;
+const COLGANDO = "rotate(100 274 299) translate(274 299) scale(.8) translate(-274 -299)";
+const ESPEJO = "translate(400 0) scale(-1 1) ";
+
+const ojo = (x: number) =>
+  bola(x, 170, 25, PELO) +
+  `<g class="pupila">${bola(x, 170, 16, PUPILA)}${bola(x + 6, 163, 5.4, PELO)}${bola(x - 5, 178, 2.8, PELO, ' opacity=".8"')}</g>` +
+  `<rect class="parpado" x="${x - 26}" y="144" width="52" height="0" fill="${TINTA}"/>`;
+const CEJA = `<path d="M120 110Q148 90 178 99Q152 103 124 120Z" fill="${TINTA}"`;
+
+// En el orden de CARAS (panda.ts): feliz, duda, sorpresa, festeja, curioso, atento
+const BOCAS = [
+  `<path d="M158 238Q200 233 242 238Q238 278 200 278Q162 278 158 238Z" fill="${TINTA}"/>${oval(200, 268, 22, 9, LENGUA)}`,
+  trazo("M172 254Q190 246 202 253Q214 260 228 249", 9),
+  oval(200, 256, 16, 19, TINTA) + oval(200, 266, 9, 7, LENGUA),
+  `<path d="M150 234Q200 227 250 234Q246 286 200 286Q154 286 150 234Z" fill="${TINTA}"/>${oval(200, 275, 26, 10, LENGUA)}`,
+  trazo("M180 250Q202 262 222 246", 9),
+  trazo("M170 247Q200 273 230 247", 9),
+];
+
+const pechos = ropa.filter(([, a]) => a.pecho).map(([k, a]) => `<g class="pecho" data-a="${k}" visibility="${ve(k)}">${a.pecho}</g>`).join("");
+const gorros = ropa.filter(([, a]) => a.gorro).map(([k, a]) => `<g class="gorro" data-a="${k}"${a.cejas ? " data-cejas" : ""} visibility="${ve(k)}">${a.gorro}</g>`).join("");
+const mangas = JSON.stringify(Object.fromEntries(ropa.filter(([, a]) => a.manga).map(([k, a]) => [k, a.manga])));
+
+const svg =
+  `<g class="todo"><g class="cabeza"><g class="oreja">${bola(104, 80, 45, TINTA)}</g><g class="oreja">${bola(296, 80, 45, TINTA)}</g></g>` +
+  `<g class="brazo-i" transform="${ESPEJO}${COLGANDO}">${BRAZO}</g><g class="brazo-d" transform="${COLGANDO}">${BRAZO}</g>` +
+  `<rect x="91" y="423" width="89" height="50" rx="25" fill="${TINTA}"/>${oval(135, 452, 19, 10.5, PLANTA)}<rect x="220" y="423" width="89" height="50" rx="25" fill="${TINTA}"/>${oval(265, 452, 19, 10.5, PLANTA)}` +
+  `<path d="M200 255C125 255 97 301 97 351C97 410 143 442 200 442C257 442 303 410 303 351C303 301 275 255 200 255Z" fill="${TINTA}"/>${oval(200, 368, 82, 65, PELO)}${pechos}` +
+  `<g class="cabeza"><path class="mechon"${oculto(puesto?.gorro)} d="M193 57C189.6 45 184.6 29 187 26.7C189.3 25.6 193.4 31.6 196.1 35.1C196.2 23 196.8 12.4 199.3 12.4C201.8 12.4 206.4 25 208.1 38.9C214.6 32.5 225.6 27.4 229.1 30.1C231.4 33 219 45 210 56Z" fill="${PELO}"/>` +
+  `${oval(200, 170, 128, 122, PELO)}${oval(150, 172, 39, 45, TINTA, ' transform="rotate(-13 150 172)"')}${oval(250, 172, 39, 45, TINTA, ' transform="rotate(13 250 172)"')}` +
+  `<path d="M184 220Q200 212 216 220Q216 236 200 239Q184 236 184 220Z" fill="${TINTA}"/><g class="rubor" opacity=".55">${oval(120, 238, 19, 11, RUBOR)}${oval(280, 238, 19, 11, RUBOR)}</g>` +
+  `${ojo(152)}${ojo(248)}<g class="cerrados" opacity="0">${trazo("M128 180Q152 150 176 180M224 180Q248 150 272 180", 9, PELO)}</g>` +
+  `<g class="cejas"${oculto(puesto?.gorro && !puesto.cejas)}><g class="ceja-i">${CEJA}/></g><g class="ceja-d" transform="translate(102 0)">${CEJA} transform="translate(298 0) scale(-1 1)"/></g></g>` +
+  BOCAS.map((b, i) => `<g class="boca"${i ? ' visibility="hidden"' : ""}>${b}</g>`).join("") +
+  `<g fill="none" stroke="${LENTES}" stroke-width="10" stroke-linecap="round"><rect x="104" y="126" width="94" height="94" rx="40"/><rect x="202" y="126" width="94" height="94" rx="40"/><path d="M198 152Q200 146 202 152M104 156L78 146M296 156L322 146"/></g>` +
+  `<path d="M120 148Q132 137 148 136" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round" fill="none"/>${gorros}</g></g>`;
+---
+
+<svg class="panda" viewBox="0 0 400 490" overflow="visible" aria-hidden="true" data-mangas={mangas} data-ropa={atuendo} set:html={svg} />

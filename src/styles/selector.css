@@ -1,0 +1,61 @@
+/* El panel para elegir carrera: ventana en computadora, hoja que sube en celular */
+.elegir { width: min(920px, calc(100vw - 48px)); max-width: none; height: min(596px, calc(100dvh - 48px)); max-height: none; margin: auto; padding: 32px; border: 0; border-radius: 40px; background: #fff; color: var(--azul); overflow: hidden; overscroll-behavior: contain; }
+.elegir[open] { display: flex; flex-direction: column; }
+.elegir::backdrop { background: rgb(11 18 32 / .55); }
+.el-alto { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.el-alto h2 { font-size: 34px; outline: 0; }
+.cerrar { width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--celeste); display: grid; place-items: center; }
+.cerrar:hover { background: #b9caf3; }
+.cerrar svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.busca { position: relative; display: block; margin-top: 18px; }
+.busca svg { position: absolute; left: 20px; top: 16px; width: 24px; fill: none; stroke: var(--azul); stroke-width: 2.6; stroke-linecap: round; pointer-events: none; }
+.busca input { width: 100%; height: 56px; padding: 0 20px 0 56px; border: 0; border-radius: 20px; background: #eef2fb; color: var(--tinta); font: 500 18px "Public Sans", sans-serif; appearance: none; }
+.busca input::placeholder { color: var(--gris); opacity: 1; }
+.busca input:focus-visible { outline: 3px solid var(--azul); outline-offset: 0; }
+.el-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px 1fr; gap: 24px; margin-top: 20px; }
+.grupos { display: grid; gap: 10px; align-content: start; }
+.grupos button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 76px; padding: 12px 20px; border-radius: 24px; background: var(--m); color: var(--azul); font: 700 18px/1.15 var(--titulo); text-align: left; text-wrap: balance; transition: background .2s, color .2s; }
+.grupos b { font-size: 26px; font-weight: 900; }
+.grupos button:hover { background: var(--f); }
+.grupos [aria-pressed="true"], .grupos [aria-pressed="true"]:hover { background: var(--azul); color: #fff; }
+.lista { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; overflow-y: auto; overscroll-behavior: contain; padding: 4px; margin: -4px; }
+.car { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 7px 14px 7px 7px; border-radius: 22px; color: var(--tinta); font-weight: 600; font-size: 17px; line-height: 1.2; text-align: left; transition: background .15s; }
+.car[hidden], .nada[hidden] { display: none; }
+.car i { width: 54px; height: 54px; flex: none; border-radius: 18px; background: var(--azul); display: grid; place-items: center; }
+.car svg { width: 38px; height: 38px; }
+.car:hover { background: #eef2fb; }
+.car[aria-checked="true"] { background: var(--m); color: var(--azul); }
+.nada { grid-column: 1 / -1; padding: 24px 8px; }
+
+@media (max-width: 899px) {
+  .elegir { width: 100%; height: min(720px, 90dvh); margin: auto 0 0; padding: 22px 20px 0; border-radius: 32px 32px 0 0; }
+  .el-alto h2 { font-size: 27px; }
+  .busca { margin-top: 12px; }
+  .busca input { height: 52px; } .busca svg { top: 14px; }
+  .el-cuerpo { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 14px; margin-top: 12px; }
+  .grupos { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grupos button { min-height: 56px; padding: 6px 14px; border-radius: 18px; font-size: 16px; }
+  .grupos b { font-size: 20px; }
+  .lista { grid-template-columns: 1fr; gap: 2px; padding-bottom: 24px; }
+  .car { min-height: 62px; }
+  .car i { width: 48px; height: 48px; border-radius: 16px; } .car svg { width: 34px; height: 34px; }
+  html:has(.elegir[open]) { overflow: hidden; }
+}
+
+/* Entra y sale con el mismo recorrido. Para salir, portada.ts pone data-closing, espera y recién cierra: Safari quita
+   el panel de golpe si se cierra primero */
+@media (prefers-reduced-motion: no-preference) {
+  .elegir { --fuera: 0 28px; transition: opacity .25s, translate .35s var(--sale); }
+  .elegir::backdrop { transition: opacity .3s; }
+  .elegir[data-closing] { opacity: 0; translate: var(--fuera); pointer-events: none; transition: opacity .2s, translate .22s cubic-bezier(.4, 0, 1, 1); }
+  .elegir[data-closing]::backdrop { opacity: 0; }
+  @starting-style {
+    .elegir[open] { opacity: 0; translate: var(--fuera); }
+    .elegir[open]::backdrop { opacity: 0; }
+  }
+  @media (max-width: 899px) { /* la hoja baja por donde subió */
+    .elegir { --fuera: 0 100%; }
+    .elegir[data-closing] { opacity: 1; transition: translate .32s cubic-bezier(.5, 0, .85, .5); }
+    @starting-style { .elegir[open] { opacity: 1; translate: var(--fuera); } }
+  }
+}

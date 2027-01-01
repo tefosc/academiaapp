@@ -13,27 +13,69 @@ Repo: https://github.com/tefosc/academiaapp
 ## Brand
 
 - App: AcademIA (preparación examen admisión UNC, Cajamarca, Perú)
-- Colores: navy #1B3D6E, navy-deep #0F2748, gold #F5A623, teal #15A98C, bg #F7F6F3, ink #15181F, muted #6B7280
-- Tipografía: system font (-apple-system, SF Pro, Segoe UI, Roboto)
-- Tono: directo, académico, cálido. Sin emojis.
+- Colores (los de la app, `MiAppTesis/src/theme/colors.js`; en la web están en `src/styles/global.css`): azul #1e3a8a, fondo claro #fafaf7, ámbar #f59e0b (acción principal; presionado #dc8c06, texto encima #3a2a05), agua #b9caf3 y #8fa9ea, celeste #dbe5f9, menta #d5f0ea, crema #fdecc8, acierto #2dd4bf, fallo #f87171
+- Colores planos, sin degradados ni sombras. Formas llenas y grandes, donde el tamaño o el relleno es el dato
+- Texto blanco sobre ámbar no se lee: usar #3a2a05
+- Tipografía: Gabarito (títulos y botones) y Public Sans (textos), variables, en `public/fonts`
+- Colores de módulo: A #b9caf3, B #fbc9c4, C #ffdc94, D #b7e6c4, E #a9eae0. El ámbar se guarda para la app; en la web el botón principal es azul
+- Tono: directo, académico, cálido. Sin emojis
+- Comillas normales ("así") en todos los textos, nunca las angulares
+
+## Lo que la web no puede decir
+
+- Que es oficial de la UNC o tiene su aval. El aviso de proyecto independiente va siempre visible
+- Que asegura o aumenta las probabilidades de ingresar. Se dice "afinidad", nunca "probabilidad de ingreso": es una guía para estudiar
+- Que funciona sin internet, o que usa un "banco oficial"
+- Cifras de usuarios, calificaciones, resultados o testimonios que el dueño no haya dado. Toda cifra de muestra se presenta como ejemplo
+- Fechas o vacantes que no salgan de https://admisionpregrado.unc.edu.pe
 
 ## Stack
 
 - Astro (output: static)
-- Sin frameworks UI — HTML/CSS/JS puro en componentes Astro
-- Deploy: GitHub Actions → gh-pages branch → dominio custom
+- Sin frameworks UI ni librerías: HTML, CSS y JS propios en componentes Astro
+- CSS y JS van dentro del HTML (`astro.config.mjs`); nada externo en el `<head>`
+- Deploy: cada cambio en `main` se publica solo (GitHub Actions → rama gh-pages → dominio custom)
 
 ## Páginas
 
-- / → landing principal
-- /admision-unc → guía del examen de admisión UNC (los datos de cada ciclo están al inicio del archivo; solo de fuentes oficiales)
-- /privacy-policy → política de privacidad
-- /terms-of-use → términos de uso
-- /delete-account → borrar cuenta
-- /reset-password → resetear contraseña (tiene lógica JS para Supabase hash)
+Las direcciones `/docs/...` las abren la app y las tiendas: no cambiarlas.
 
-## Referencia de diseño
+- `/` → portada
+- `/admision-unc/` → guía del examen de admisión UNC (los datos de cada ciclo están al inicio del archivo y en `src/data/proceso.ts`; solo de fuentes oficiales)
+- `/docs/privacy-policy/`, `/docs/terms-of-use/`, `/docs/delete-account/` → legales, con la plantilla `src/layouts/Documento.astro`
+- `/docs/reset-password/` → restablecer contraseña (lógica JS con el hash de Supabase). Es un `.html` suelto a propósito: no depende de la plantilla. No está en el sitemap. El mínimo de caracteres (`MINIMO`) es el mismo de la app (`MIN_PASSWORD_LENGTH`, 8): si cambia allá, cambia aquí. La librería de Supabase viene de jsDelivr y, si no responde, de unpkg
 
-El archivo `promo/academia-promo.html` (en el repo MiAppTesis) contiene el mockup
-interactivo del teléfono con 5 pantallas animadas. Ese componente va en el hero
-de la landing tal cual, adaptado a componente Astro.
+## La portada
+
+"Quiero estudiar ___ en la UNC." El visitante elige su carrera y el panda postula con él. El recorrido completo y las reglas de diseño están en `maquetas/PROMPT-REDISENO-2.md`.
+
+- `src/pages/index.astro` → el contenido. Las cifras de ejemplo están al inicio del archivo
+- `src/scripts/portada.ts` → lo que se toca y los pasos. Nunca detiene ni dirige el scroll
+- Cinco pasos (`.paso`), cada uno con su texto y su teléfono. En celular van uno debajo de otro, con el teléfono entero; en computadora los cinco teléfonos comparten lugar (sticky) y parece uno solo que cambia de pantalla. El panda se muda al que toca. En computadora el primer paso llena la pantalla y los demás ocupan la mitad (`--alto`): una pantalla entera por paso dejaba demasiado vacío
+- `src/components/pantallas/` → las pantallas de la app, dibujadas en HTML y SVG con sus medidas (`promo/web` de MiAppTesis, versión 1.0.6). Sin videos ni capturas: se veían borrosos. Si una pantalla cambia en la app, se actualiza aquí. Estilos en `src/styles/telefono.css`; todo se mide con `--w`, el ancho del teléfono. Los estilos son de toda la página: una clase nueva en la portada no puede llamarse igual que una de las pantallas (pasó con `.arriba` y cortó la pregunta)
+- `src/components/Selector.astro` y `src/styles/selector.css` → el panel para elegir carrera: un área a la vez y un buscador. En la portada solo se ven cinco carreras con su nombre; nunca las 28 juntas
+- `src/components/Panda.astro` y `src/scripts/panda.ts` → el panda de la app, copiado de `PandaMascot.js` y `pandaPose.js`. No redibujarlo: si cambia en la app, se vuelve a copiar. Siempre está sentado, apoyado o asomado en algo; nunca suelto. En las páginas internas se pone con `PandaDice.astro`
+- `src/components/Tiendas.astro` → los sellos oficiales de App Store y Google Play (`public/tiendas`), sin cambios: no se redibujan, no se recolorean ni se animan; los dos del mismo alto y con un cuarto de ese alto libre alrededor. Los créditos de las marcas van en el pie
+- `#voces` en `index.astro` → los testimonios, textuales y con permiso (confirmado por el dueño el 31-dic-2026). No se editan ni se añaden otros sin que él los dé. Van sin tarjetas: texto grande y un lápiz que va a cada `<mark>` cuando aparece y lo subraya. Si su sitio ya no está a la vista, aparece junto a la frase y se va: no cruza la pantalla de ida y vuelta
+- Nada de tarjetas genéricas (título, texto y flecha): cada bloque muestra algo propio. "Gratis" es una cuenta que se imprime; la guía enseña las vacantes de la carrera elegida en bloques donde el ancho es el número, con el panda sentado encima
+- `src/data/proceso.ts` → las vacantes del último proceso, con fuente oficial. Las usan la portada y la guía: se actualizan ahí una sola vez
+- El panel de carreras se cierra con `cierra()`, nunca con `panel.close()` directo: primero sale y después se cierra, porque Safari lo quita de golpe
+- `src/data/` → carreras (dibujo, módulo y atuendo), frases del panda, atuendos, módulos y enlaces de las tiendas
+- Movimiento, cada uno con un motivo: el dibujo de la carrera vuela a su lugar, el panda pasa de un teléfono a otro, cada pantalla se arma al llegar, las 90 preguntas viajan de una materia a otra al cambiar de módulo y los textos cortos se cruzan con un difuminado breve. El difuminado solo va en textos cortos: en áreas grandes traba los celulares modestos
+
+Tiene que seguir cumpliendo: menos de 500 KB en la primera carga, todo legible sin JavaScript y con movimiento reducido, y "Descargar" abre la tienda de cada celular (`data-tienda`, en `Layout.astro`).
+
+## Página interna nueva
+
+- Ancho: la página llega a 1440 px contando los márgenes (1280 de contenido). Lo da `padding-inline: var(--margen)`; el color de fondo sí sigue hasta los bordes
+- El color de arriba llega hasta la barra de estado del celular (`src/scripts/barra.ts`). Safari la pinta con el fondo de `<body>`, así que ese fondo cambia con la sección; el de la página lo pone `<main>`. Una sección con color propio dice cuál es con `--barra` (siempre un `#rrggbb`), y si la página no empieza en celeste se pasa `color` a `Layout`
+- `<Cabecera />` y `<Pie />` son de todas las páginas: se añade una línea en su lista
+- Para leer: `Documento.astro` con `title`, `description`, `h1` y `color` (A a E)
+- Con diseño propio: `Layout` + `Cabecera` + `<main>` que empieza con `.tapa` (el bloque de color del título) + `Pie`, como `admision-unc.astro`
+- El panda va en todas las páginas internas con diseño propio, donde ayude a entender algo (resume, avisa o responde a lo que se toca), y al final, sentado en el pie. No va en tablas ni en listas de datos. Se pone con `<PandaDice frase="…" gesto="saluda" clase="…" />` dentro de algo con `position: relative`, y la página le da ancho y lugar. Lo que dice sale de la propia página: no añade datos. Ejemplo completo: `admision-unc.astro` (tarjeta, calendario, puntajes, preguntas y cierre)
+- Entre secciones, 96 px como máximo
+- Un color por módulo en toda la web: `data-modulo="A"` a `"E"` pone `--m` (fondo) y `--f` (forma)
+
+## Imagen para compartir
+
+`public/og-v4.png`. Las redes guardan la imagen por su dirección: un diseño nuevo lleva nombre nuevo. `og-v2.png` y `og-v3.png` se quedan porque las usan enlaces ya compartidos.

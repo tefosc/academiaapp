@@ -1,0 +1,109 @@
+/* El teléfono y sus cinco pantallas. Medidas tomadas de la app: 1cqw = 1 % del ancho de la pantalla; --w es el ancho del teléfono. */
+.fono { position: relative; padding: calc(var(--w) * .03); border-radius: calc(var(--w) * .155); background: var(--tinta); }
+.vidrio { position: relative; container-type: inline-size; aspect-ratio: 540 / 1092; border-radius: calc(var(--w) * .126); overflow: hidden; background: var(--azul); }
+.pant { position: absolute; inset: 0; color: #fff; font-weight: 700; line-height: 1.2; }
+.pant a { text-decoration: none; }
+
+.barra { position: absolute; inset: auto 3.6cqw 3cqw; height: 16.6cqw; border-radius: 8.3cqw; background: #fff; color: var(--gris); display: flex; align-items: center; justify-content: space-around; font-size: 2.8cqw; font-weight: 600; }
+.barra span { display: grid; justify-items: center; gap: .6cqw; }
+.barra svg { box-sizing: content-box; width: 6.2cqw; padding: .7cqw 3.6cqw; border-radius: 4cqw; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.barra .si { color: var(--azul); } .barra .si svg { fill: var(--azul); background: #dfe6f3; }
+
+/* Inicio: el agua es lo que dominas */
+.inicio { --a: calc(var(--n) * .83%); }
+.inicio > :is(.fuera, .dentro) { position: absolute; inset: 0; }
+.inicio .dentro { background: #b9caf3; color: var(--azul); clip-path: inset(calc(100% - var(--a)) 0 0 0); transition: clip-path .9s var(--sale); }
+.cresta { position: absolute; left: 0; bottom: calc(var(--a) - .4cqw); width: 200%; max-width: none; height: 4.4cqw; fill: #b9caf3; transition: bottom .9s var(--sale); animation: ola 7s linear infinite; }
+@keyframes ola { to { transform: translateX(-50%); } }
+.racha, .faltan { position: absolute; top: 4cqw; height: 9.6cqw; padding: 0 3.6cqw; border-radius: 5cqw; background: var(--hondo); font-size: 3.9cqw; display: flex; align-items: center; gap: 1.4cqw; }
+.racha { left: 4.6cqw; } .faltan { right: 4.6cqw; }
+.racha svg { width: 4.6cqw; }
+.arte { position: absolute; left: 50%; top: 17cqw; width: 30cqw; translate: -50% 0; }
+.nombre { position: absolute; inset: 48cqw 5cqw auto; text-align: center; font-size: 6.2cqw; line-height: 1.12; }
+.nivel { position: absolute; inset: 76cqw 0 auto; text-align: center; line-height: 1; letter-spacing: -.05em; white-space: nowrap; }
+.nivel b { font-size: 46cqw; font-weight: 800; }
+.nivel small { font-size: 18cqw; font-weight: 800; margin-left: 2cqw; }
+.pide { position: absolute; inset: 121cqw 0 auto; text-align: center; font-size: 4.5cqw; font-weight: 500; }
+.sube { position: absolute; left: 50%; top: 130cqw; translate: -50% 0; padding: 2.2cqw 4.2cqw; border-radius: 5cqw; background: #0b7a70; font-size: 3.8cqw; white-space: nowrap; }
+.toca { position: absolute; inset: 145cqw 4cqw auto; height: 32cqw; padding: 0 4.4cqw 0 5.4cqw; border-radius: 8cqw; background: var(--ambar); color: var(--ambar-t); display: flex; align-items: center; justify-content: space-between; font-size: 3.8cqw; font-weight: 600; line-height: 1.25; }
+.toca b { display: block; font-size: 9.4cqw; line-height: 1.12; letter-spacing: -.04em; font-weight: 800; }
+.toca i, .s-cta i { width: 21cqw; aspect-ratio: 1; border-radius: 50%; background: var(--tinta); display: grid; place-items: center; flex: none; }
+.toca i svg { width: 9cqw; }
+
+/* Práctica: la burbuja más grande es la materia que más te falta */
+.practica { background: var(--azul); }
+.p-tit { position: absolute; left: 5cqw; top: 5.4cqw; font-size: 7cqw; }
+.p-cuantas { position: absolute; right: 4cqw; top: 4.8cqw; height: 9.8cqw; padding: 0 3.8cqw; border-radius: 5cqw; background: var(--hondo); font-size: 4cqw; display: flex; align-items: center; gap: 1.6cqw; }
+.p-cuantas svg { width: 3.6cqw; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.p-sub { position: absolute; left: 5cqw; top: 16.3cqw; font-size: 4cqw; font-weight: 500; color: #dbe5f9; }
+.p-agua { position: absolute; left: 0; top: 22.6cqw; width: 100%; fill: #2b4b9c; }
+.burb { position: absolute; aspect-ratio: 1; border-radius: 50%; background: var(--c); color: var(--tinta); display: grid; place-content: center; justify-items: center; text-align: center; line-height: 1.12; transition: scale .5s var(--rebota) calc(var(--i) * 60ms), background .2s; }
+.burb::before { content: ""; position: absolute; left: 20%; top: 14%; width: 18%; height: 11%; border-radius: 50%; background: #fff; opacity: .72; rotate: -32deg; }
+.burb span { width: min-content; }
+.burb b { font-size: 1.24em; }
+.burb:hover { scale: 1.05; transition-delay: 0s; transition-duration: .25s; }
+.p-medida { position: absolute; inset: 163.6cqw 4cqw auto; height: 16cqw; border-radius: 6.4cqw; background: var(--ambar); color: var(--tinta); display: flex; align-items: center; justify-content: center; gap: 2cqw; font-size: 4.7cqw; }
+.p-medida svg { width: 5.4cqw; fill: currentColor; }
+
+/* La pregunta que se responde */
+.pregunta { background: var(--papel); padding: 7cqw 5cqw; color: var(--tinta); display: flex; flex-direction: column; }
+.arriba { display: flex; justify-content: space-between; font-size: max(13px, 4.2cqw); }
+.tema { align-self: flex-start; margin-top: 5cqw; padding: 1.4cqw 3cqw; border-radius: 4cqw; background: #e9e6de; color: var(--gris); font-size: max(12px, 3.8cqw); font-weight: 600; }
+.q { margin: 5cqw 0 6cqw; font-size: max(18px, 7.8cqw); }
+.op { display: flex; align-items: center; gap: 3cqw; min-height: max(44px, 19.4cqw); margin-bottom: 2.8cqw; padding: 0 3.4cqw; border: 2px solid #e4e2db; border-radius: 4.8cqw; background: #fff; font-size: max(16px, 5.4cqw); font-weight: 600; text-align: left; transition: background .2s, border-color .2s, transform .15s; }
+.op b { width: 9cqw; height: 9cqw; border-radius: 50%; background: #e9e6de; display: grid; place-items: center; font-size: 4.2cqw; }
+.op:hover:enabled { border-color: var(--azul); }
+.op:active { transform: scale(.97); }
+.op:disabled { color: inherit; cursor: default; }
+.op.si { background: #d6f5ee; border-color: #0d9488; } .op.si b { background: #0d9488; color: #fff; }
+.op.no { background: #fdeaea; border-color: #dc2626; } .op.no b { background: #dc2626; color: #fff; }
+.otra { min-height: max(46px, 16cqw); margin-top: auto; border-radius: 6.4cqw; background: var(--ambar); color: var(--ambar-t); font-weight: 700; font-size: max(15px, 4.7cqw); }
+
+/* Repaso: una barra por día */
+.repaso { background: var(--papel); }
+.repaso::before { content: ""; position: absolute; inset: 0 0 auto; height: 156cqw; background: var(--azul); }
+.r-alto { position: absolute; left: 4cqw; top: 6.6cqw; display: flex; align-items: center; gap: 5cqw; font-size: 4.4cqw; font-weight: 600; }
+.r-alto svg { width: 5.6cqw; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.r-tit { position: absolute; left: 5cqw; top: 24cqw; width: 76cqw; font-size: 8.3cqw; line-height: 1.13; letter-spacing: -.02em; font-weight: 800; }
+.r-sub { position: absolute; left: 5cqw; top: 45cqw; font-size: 4cqw; font-weight: 500; color: #dbe5f9; }
+.r-dias { position: absolute; left: 5.5cqw; top: 66cqw; height: 24.4cqw; display: flex; align-items: flex-end; gap: 1.32cqw; }
+.r-dias i { width: 1.9cqw; border-radius: 1cqw; background: #8fa9ea; transform-origin: 50% 100%; transition: transform .5s var(--sale) calc(var(--i) * 45ms); }
+.r-dias .vuelve { background: var(--ambar); } .r-dias .mal { background: var(--mal); }
+.r-pie span { position: absolute; top: 92.4cqw; translate: -50% 0; font-size: 3.7cqw; white-space: nowrap; }
+.r-carta { position: absolute; inset: auto 3.9cqw 3.6cqw; height: 52.6cqw; padding: 5cqw; border-radius: 6.6cqw; background: #fff; color: var(--gris); font-size: 3.9cqw; font-weight: 500; line-height: 1.36; }
+.r-c1 { margin-bottom: 1.6cqw; color: var(--tinta); font-size: 5.8cqw; line-height: 1.25; font-weight: 700; }
+.r-boton { position: absolute; inset: auto 5cqw 5cqw; height: 13.4cqw; border-radius: 5cqw; background: var(--ambar); color: var(--tinta); display: grid; place-items: center; font-size: 4.2cqw; font-weight: 700; }
+
+/* Resultado del simulacro */
+.resultado { background: var(--papel); color: var(--tinta); }
+.s-azul { position: absolute; inset: 0 0 auto; height: 88.4cqw; border-radius: 0 0 8.4cqw 8.4cqw; background: var(--azul); color: #fff; text-align: center; }
+.s-azul p { position: absolute; inset-inline: 0; }
+.s-tit { top: 4.8cqw; font-size: 5cqw; }
+.s-anillo { position: absolute; left: 50%; top: 11.6cqw; width: 61cqw; translate: -50% 0; rotate: -90deg; fill: none; stroke-width: 6.2; }
+.s-bien { stroke-dasharray: 48 90; } .s-mal { stroke-dasharray: 78 90; }
+.s-anillo circle { transition: stroke-dashoffset 1.1s var(--sale) .15s; }
+.s-num { top: 28.6cqw; font-size: 19.4cqw; line-height: 1; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.s-de { top: 48.6cqw; font-size: 4.1cqw; font-weight: 500; color: #dbe5f9; }
+.s-mas { top: 54.2cqw; font-size: 3.7cqw; }
+.s-azul .s-ley { top: 74.8cqw; display: flex; justify-content: center; gap: 4.4cqw; font-size: 3.9cqw; }
+.s-cta, .s-mat, .s-plan, .s-tema { position: absolute; border-radius: 6cqw; overflow: hidden; font-size: 3.7cqw; font-weight: 600; }
+.s-cta { inset: 91.8cqw 3.9cqw auto; height: 19.4cqw; padding: 0 3.4cqw 0 5.4cqw; background: var(--ambar); color: var(--ambar-t); display: flex; align-items: center; justify-content: space-between; }
+.s-cta b, .s-tema b { display: block; color: var(--tinta); font-size: 5.2cqw; }
+.s-cta i { width: 12.6cqw; } .s-cta svg { width: 5.6cqw; }
+.s-mat { left: 3.9cqw; top: 113.8cqw; width: 44.8cqw; height: 33.4cqw; background: #dbe5f9; }
+.s-plan { right: 3.9cqw; top: 113.8cqw; width: 44.8cqw; height: 33.4cqw; background: var(--crema); color: #6b4c07; }
+:is(.s-mat, .s-plan) > p:first-child { position: absolute; left: 4.4cqw; top: 3.6cqw; color: var(--tinta); font-size: 4.1cqw; font-weight: 700; }
+.s-plan p + p { position: absolute; left: 4.4cqw; bottom: 3.8cqw; } .s-plan b { display: block; color: var(--tinta); font-size: 6.4cqw; }
+.s-mat div, .s-tema div { position: absolute; bottom: 0; display: flex; align-items: flex-end; gap: 1.2cqw; }
+.s-mat div { left: 4.4cqw; } .s-tema div { right: 4.8cqw; }
+.s-mat i, .s-tema i { width: 6.3cqw; border-radius: 1.6cqw 1.6cqw 0 0; background: var(--azul); transform-origin: 50% 100%; transition: transform .5s var(--sale) calc(.5s + var(--i) * 70ms); }
+.s-mat i:nth-child(2) { background: var(--ambar); }
+.s-tema { inset: 149.8cqw 3.9cqw auto; height: 20.2cqw; padding: 5cqw 5.4cqw; background: #c9f7ec; color: #134e48; } .s-tema i { background: #0d9488; }
+
+/* Cada pantalla se arma al llegar (.va lo pone portada.ts). Sin JavaScript o con movimiento reducido ya está armada */
+@media (prefers-reduced-motion: no-preference) {
+  .js .lado:not(.va) .burb { scale: 0; transition: none; }
+  .js .lado:not(.va) :is(.r-dias, .s-mat, .s-tema) i { transform: scaleY(0); transition: none; }
+  .js .lado:not(.va) .s-bien { stroke-dashoffset: 48; transition: none; }
+  .js .lado:not(.va) .s-mal { stroke-dashoffset: 78; transition: none; }
+}

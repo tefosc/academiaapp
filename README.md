@@ -1,6 +1,6 @@
 # AcademIA
 
-[![AcademIA: preparación para el examen de admisión de la UNC](public/og-v3.png)](https://academiaquest.app)
+[![AcademIA: preparación para el examen de admisión de la UNC](public/og-v4.png)](https://academiaquest.app)
 
 Sitio web de **AcademIA**, la app para prepararte para el examen de admisión de la Universidad Nacional de Cajamarca (UNC).
 
@@ -8,12 +8,13 @@ Sitio web de **AcademIA**, la app para prepararte para el examen de admisión de
 
 ## Qué es AcademIA
 
-Una app que mide tu afinidad con cada carrera mientras practicas y te dice qué estudiar cada día.
+Una app gratis para practicar con preguntas de exámenes de admisión pasados y ver cuánto dominas de lo que pide tu carrera.
 
-- Simulacros con el formato del examen real de la UNC
-- Práctica por tema, según lo que más te cuesta
-- Un plan de estudio que se ajusta a tu nivel y a tu carrera
-- Los 5 módulos del examen de admisión
+- Práctica corta: 10 preguntas bastan para empezar
+- Repaso: lo que fallas vuelve mañana y, si te sale, a los 3, 7 y 16 días
+- Simulacro de 90 preguntas en 3 horas, con tu puntaje y un plan para la semana
+- Afinidad con las 28 carreras de los 5 módulos: es una guía para estudiar, no asegura el ingreso
+- Test vocacional, si todavía no eliges carrera
 
 ## Descarga la app
 

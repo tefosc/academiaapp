@@ -1,0 +1,11 @@
+---
+// Los sellos oficiales de las tiendas, tal como los entregan Apple y Google (public/tiendas). No se redibujan, no se
+// recolorean ni se animan, y llevan alrededor un aire de un cuarto de su alto. En celular queda solo el de su tienda
+// (data-tienda lo pone Layout.astro); en computadora, o sin JavaScript, se ven los dos.
+import { APP_STORE_URL, PLAY_URL } from "../data/tiendas";
+---
+
+<div class="bajar">
+  <a data-t="ios" href={APP_STORE_URL}><img src="/tiendas/app-store.svg" width="168" height="56" alt="Descárgalo en el App Store" /></a>
+  <a data-t="android" href={PLAY_URL}><img src="/tiendas/google-play.png" width="188" height="73" alt="Descargar en Google Play" /></a>
+</div>

@@ -1,658 +1,221 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import PhoneDemo from "../components/PhoneDemo.astro";
+import Cabecera from "../components/Cabecera.astro";
+import Tiendas from "../components/Tiendas.astro";
+import Panda from "../components/Panda.astro";
+import Telefono from "../components/Telefono.astro";
+import Selector from "../components/Selector.astro";
+import Inicio from "../components/pantallas/Inicio.astro";
+import Practica from "../components/pantallas/Practica.astro";
+import Pregunta from "../components/pantallas/Pregunta.astro";
+import Repaso from "../components/pantallas/Repaso.astro";
+import Resultado from "../components/pantallas/Resultado.astro";
+import Pie from "../components/Pie.astro";
+import carreras from "../data/carreras.json";
+import { areas, modulos } from "../data/modulos";
+import { PROCESO, porSede } from "../data/proceso";
+import "../styles/portada.css";
+import "../styles/telefono.css";
+import "../styles/selector.css";
 
-const PLAY_URL = "https://play.google.com/store/apps/details?id=com.academia.unc";
-const APP_STORE_URL = "https://apps.apple.com/pe/app/academia-unc/id6783406120";
+/* Cifras de muestra: siempre se presentan como ejemplo, nunca como resultados de alumnos */
+const EJEMPLO: Record<string, number> = { A: 58, B: 41, C: 63, D: 52, E: 45 };
+const CARRERA = "Ingeniería Civil";
+const inicial = carreras.find((c) => c.nombre === CARRERA)!;
+const modulo = modulos.find((m) => m.letra === inicial.modulo)!;
+// Una carrera por módulo, para cambiar con un toque. Las demás están en el panel (Selector.astro)
+const cinco = [CARRERA, "Medicina Humana", "Derecho", "Agronomía", "Enfermería"].map((n) => carreras.find((c) => c.nombre === n)!);
+
+// Una de las preguntas del test vocacional de la app (MiAppTesis, src/data/quizData.js) y el módulo que más suma cada respuesta
+const test = [
+  ["Cuidar o ayudar a otras personas", "B"],
+  ["Resolver problemas matemáticos o técnicos", "A"],
+  ["Leer, escribir o debatir ideas", "C"],
+  ["Trabajar al aire libre con la naturaleza", "D"],
+];
+const sedes = porSede(CARRERA);
+const muestra = {
+  nivel: EJEMPLO,
+  areas: Object.fromEntries(modulos.map((m) => [m.letra, m.n])),
+  vacantes: Object.fromEntries(carreras.map((c) => [c.nombre, porSede(c.nombre)])),
+};
+// La cuenta: todo lo que trae la app
+const cuenta = ["Simulacros de 90 preguntas", "Práctica a tu medida", "Repaso de lo que fallas", "Test vocacional"];
 ---
 
 <Layout>
-  <header class="nav" id="nav">
-    <div class="wrap nav-inner">
-      <a class="brand" href="#inicio" aria-label="AcademIA, inicio">
-        <img src="/academia-logo.svg" alt="" width="36" height="36" />
-        <span class="wordmark">Academ<b>IA</b></span>
-      </a>
-      <div class="nav-right">
-        <nav class="nav-links" id="nav-links" aria-label="Secciones">
-          <a href="#como">Cómo funciona</a>
-          <a href="#app">La app</a>
-          <a href="#modulos">Módulos UNC</a>
-          <a href="#voces">Testimonios</a>
-          <a href="/admision-unc/">Admisión UNC</a>
-        </nav>
-        <a class="nav-cta" id="nav-cta" href="#inicio" data-ios={APP_STORE_URL} data-android={PLAY_URL}>Descargar</a>
-        <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Abrir menú">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
+  <Cabecera fija descargar="#descargar" />
   <main id="contenido">
-    <!-- HERO -->
-    <section class="hero" id="inicio">
-      <svg class="hero-art" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <path class="hero-arc" d="M40 700 C 320 650 560 470 820 380 S 1130 220 1238 128"/>
-        <g transform="translate(1110 330)">
-          <circle class="ring" r="250" stroke-opacity=".06"/>
-          <circle class="ring" r="190" stroke-opacity=".10" stroke-dasharray="3 7"/>
-          <circle class="ring" r="130" stroke-opacity=".08"/>
-        </g>
-        <circle cx="40" cy="700" r="7" fill="#1B3D6E"/>
-        <circle class="node-end" cx="1238" cy="128" r="11"/>
-      </svg>
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <span class="kicker">Universidad Nacional de Cajamarca</span>
-          <h1>Prepárate para la UNC <span class="hl">sabiendo qué estudiar hoy.<svg viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 120 4, 260 4, 396 10"/></svg></span></h1>
-          <p class="lead">AcademIA mide tu <strong>afinidad</strong> con cada carrera mientras practicas y te muestra en qué temas ganas más. Proyecto independiente, no oficial de la UNC.</p>
-          <div class="stores">
-            <a class="store" href={APP_STORE_URL}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
-              <span><small>Descargar en el</small><b>App Store</b></span>
-            </a>
-            <a class="store" href={PLAY_URL}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924z"/><path fill="#34A853" d="M13.544 10.989l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973z"/><path fill="#EA4335" d="M13.544 13.056l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"/><path fill="#FBBC04" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594z"/></svg>
-              <span><small>DISPONIBLE EN</small><b>Google Play</b></span>
-            </a>
+    <!-- Cinco pasos, cada uno con su texto y su teléfono. En celular van uno debajo de otro; en computadora los
+         teléfonos se superponen y se quedan (sticky) mientras pasan los textos: se ve uno solo que cambia de pantalla -->
+    <div class="viaje" data-paso="0">
+      <section class="paso" data-paso="0">
+        <div class="dice" id="inicio">
+          <h1>Quiero estudiar <button class="campo" type="button" aria-haspopup="dialog"><span class="cnom">{CARRERA}</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" /></svg></i></button> en la UNC.</h1>
+          <p class="bajada">AcademIA te prepara para el examen de admisión con preguntas de exámenes pasados. Es gratis.</p>
+          <Tiendas />
+          <div class="cinco" role="group" aria-label="Cambia de carrera">
+            {cinco.map((c) => (
+              <button type="button" data-de={c.modulo} aria-pressed={String(c === inicial)}><i><svg viewBox="0 0 48 48" aria-hidden="true" set:html={c.dibujo} /></i><span>{c.nombre}</span></button>
+            ))}
+            <button class="todas" type="button" aria-haspopup="dialog">Ver las 28</button>
           </div>
-          <p class="badge-new">Ya disponible en iOS y Android · Gratis</p>
+          <p class="aviso">Proyecto independiente, no oficial de la UNC. Las cifras son de ejemplo.</p>
         </div>
-        <div class="hero-phone">
-          <PhoneDemo />
-        </div>
-      </div>
-    </section>
-
-    <!-- LAS TRES DUDAS -->
-    <section class="asks">
-      <div class="wrap">
-        <span class="kicker">Las tres dudas de todo postulante</span>
-        <ol class="asks-list">
-          <li class="ask">
-            <div><h2 class="ask-q">¿Qué temas me están restando puntos?</h2><p class="ask-a">Tu <b>mapa de dominio</b> marca cada tema como Novato, Aprendiendo, Competente o Experto.</p></div>
-            <div class="peek" aria-hidden="true">
-              <span class="peek-h">Mapa de dominio</span>
-              <span class="peek-row">Química orgánica <i class="pill nov">Novato</i></span>
-              <span class="peek-row">Biología celular <i class="pill apr">Aprendiendo</i></span>
-              <span class="peek-row">Razonamiento verbal <i class="pill exp">Experto</i></span>
-            </div>
-          </li>
-          <li class="ask">
-            <div><h2 class="ask-q">¿Ya estoy listo para el examen?</h2><p class="ask-a">Cada <b>simulacro</b> de 90 preguntas te da tu puntaje y cuánto subiste.</p></div>
-            <div class="peek" aria-hidden="true">
-              <span class="peek-h">Simulacro 3</span>
-              <span class="peek-score">418 <small>de 600</small> <em>▲ +36</em></span>
-              <span class="peek-bar"><i></i></span>
-            </div>
-          </li>
-          <li class="ask">
-            <div><h2 class="ask-q">¿Qué tan cerca estoy de mi carrera?</h2><p class="ask-a">Tu <b>afinidad</b> se actualiza en vivo con cada respuesta.</p></div>
-            <div class="peek peek-aff" aria-hidden="true">
-              <svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" fill="none" stroke="#ECEAE3" stroke-width="7"/><circle cx="28" cy="28" r="22" fill="none" stroke="#15A98C" stroke-width="7" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="40.1" transform="rotate(-90 28 28)"/></svg>
-              <span><b>71%</b>Medicina Humana · Sólido</span>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- CÓMO FUNCIONA: historia en scroll -->
-    <section class="story" id="como">
-      <div class="wrap">
-        <div class="story-head">
-          <span class="kicker">Cómo funciona</span>
-          <h2 class="sec-title">Cada respuesta que das mueve el número.</h2>
-        </div>
-        <div class="story-grid">
-          <div class="story-visual" aria-hidden="true">
-            <svg class="gauge" viewBox="0 0 220 220">
-              <circle class="g-bg" cx="110" cy="110" r="84"/>
-              <circle class="g-fg" id="g-ring" cx="110" cy="110" r="84" stroke="#C8553D" stroke-dasharray="527.8" stroke-dashoffset="348.3"/>
-              <text class="g-num" id="g-num" x="102" y="118" text-anchor="middle">34</text>
-              <text class="g-pct" x="146" y="118">%</text>
-              <text class="g-state" id="g-state" x="110" y="146" text-anchor="middle" fill="#C8553D">CRÍTICO</text>
-            </svg>
-            <div class="gauge-caption"><strong>Ingeniería de Sistemas</strong><span>Afinidad estimada</span></div>
-            <div class="markov-card">
-              <div class="markov-head"><span>Cadena de Markov</span><b>Álgebra</b></div>
-              <svg class="markov" viewBox="0 52 440 108">
-                <defs><marker id="mk-arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#1B3D6E"/></marker></defs>
-                <path class="arc" id="seg0" d="M74 84 Q 107 62 138 84" marker-end="url(#mk-arw)"/>
-                <path class="arc" id="seg1" d="M188 84 Q 220 62 251 84" marker-end="url(#mk-arw)"/>
-                <path class="arc" id="seg2" d="M302 84 Q 334 62 365 84" marker-end="url(#mk-arw)"/>
-                <circle class="halo" id="halo" cx="50" cy="94" r="30"/>
-                <circle class="node" id="n0" cx="50" cy="94" r="22"/>
-                <circle class="node" id="n1" cx="163" cy="94" r="22"/>
-                <circle class="node" id="n2" cx="277" cy="94" r="22"/>
-                <circle class="node" id="n3" cx="390" cy="94" r="22"/>
-                <text class="glyph" id="t0" x="50" y="99" text-anchor="middle">N</text>
-                <text class="glyph" id="t1" x="163" y="99" text-anchor="middle">A</text>
-                <text class="glyph" id="t2" x="277" y="99" text-anchor="middle">C</text>
-                <text class="glyph" id="t3" x="390" y="99" text-anchor="middle">E</text>
-                <text class="lbl" id="l0" x="50" y="146" text-anchor="middle">Novato</text>
-                <text class="lbl" id="l1" x="163" y="146" text-anchor="middle">Aprendiendo</text>
-                <text class="lbl" id="l2" x="277" y="146" text-anchor="middle">Competente</text>
-                <text class="lbl" id="l3" x="390" y="146" text-anchor="middle">Experto</text>
-                <circle class="token" id="token" cx="74" cy="84" r="7"/>
-              </svg>
-              <div class="answers"><span>Tus respuestas</span><ol id="answers"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol></div>
-            </div>
+        <div class="lado actual">
+          <span class="d d0" aria-hidden="true"><svg viewBox="0 0 48 48" set:html={inicial.dibujo} /></span>
+          <div class="torre">
+            <Telefono><Inicio carrera={CARRERA} dibujo={inicial.dibujo} nivel={EJEMPLO[inicial.modulo]} /></Telefono>
+            <div class="hueco"><div class="sienta"><Panda atuendo={inicial.atuendo} /><p class="globo" aria-live="polite">Yo también.</p></div></div>
           </div>
-          <ol class="steps" id="steps">
-            <li class="step on">
-              <span class="step-n">Paso 1</span>
-              <h3>Practicas como en el examen real.</h3>
-              <p>Simulacros completos de 90 preguntas en 3 horas, o práctica por tema cuando solo tienes quince minutos.</p>
-            </li>
-            <li class="step">
-              <span class="step-n">Paso 2</span>
-              <h3>El sistema aprende de cada respuesta.</h3>
-              <p>Una Cadena de Markov por tema calcula en qué estado estás: Novato, Aprendiendo, Competente o Experto. Cada acierto te acerca al siguiente.</p>
-            </li>
-            <li class="step">
-              <span class="step-n">Paso 3</span>
-              <h3>Tu afinidad se mueve contigo.</h3>
-              <p>Ves en vivo qué tan cerca estás de tu carrera. Si baja, la app te dice qué tema practicar hoy para recuperarla.</p>
-            </li>
-          </ol>
         </div>
+      </section>
+
+      <section class="paso" data-paso="1">
+        <div class="dice" id="practica">
+          <h2>Empieza por lo que más te falta.</h2>
+          <p>Cada burbuja es una materia, y la más grande es la que más te falta. La tocas y practicas 10 preguntas.</p>
+        </div>
+        <div class="lado">
+          <span class="d d1" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <div class="torre"><Telefono><Practica /></Telefono><div class="hueco"></div></div>
+        </div>
+      </section>
+
+      <section class="paso" data-paso="2">
+        <div class="dice" id="pregunta">
+          <h2>A ver, prueba una.</h2>
+          <p>Responde aquí mismo, dentro del teléfono.</p>
+        </div>
+        <div class="lado">
+          <span class="d d2" aria-hidden="true">?</span>
+          <div class="torre"><Telefono><Pregunta /></Telefono><div class="hueco"></div></div>
+        </div>
+      </section>
+
+      <section class="paso" data-paso="3">
+        <div class="dice" id="repaso">
+          <h2>Lo que fallas, vuelve.</h2>
+          <p>Regresa mañana. Si te sale, vuelve a los 3, 7 y 16 días, para que no se te olvide.</p>
+        </div>
+        <div class="lado">
+          <span class="d d3" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <div class="torre"><Telefono><Repaso /></Telefono><div class="hueco adentro"></div></div>
+        </div>
+      </section>
+
+      <section class="paso" data-paso="4">
+        <div class="dice" id="simulacro">
+          <h2><span>90 preguntas. </span><span>3 horas. </span><span>Como el examen.</span></h2>
+          <p>Rindes simulacros con exámenes pasados. Al terminar ves en qué fallaste y qué repasar.</p>
+          <p class="aviso">Las cifras de las pantallas son de ejemplo.</p>
+        </div>
+        <div class="lado">
+          <span class="d d4" aria-hidden="true">90</span>
+          <div class="torre"><Telefono><Resultado /></Telefono><div class="hueco"></div></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Las 90 preguntas, una bolita por pregunta: al cambiar de módulo viajan de una materia a otra -->
+    <section id="examen">
+      <div class="intro">
+        <h2>Así se reparten tus 90&nbsp;preguntas.</h2>
+        <p>Depende del módulo de tu carrera. Toca otro y mira cómo cambian.</p>
       </div>
+      <div class="pestanas" role="group" aria-label="Módulo">
+        {modulos.map((m) => (
+          <button type="button" data-modulo={m.letra} aria-pressed={String(m === modulo)}><b>{m.letra}</b><span>{m.nombre}</span></button>
+        ))}
+      </div>
+      <p class="cual" aria-live="polite">Módulo {modulo.letra}: {modulo.nombre}</p>
+      <ol class="reparto">
+        {areas.map((a, i) => (
+          <li>
+            <p><b>{modulo.n[i]}</b> {a.corto}</p>
+            <div class="bolas" aria-hidden="true">{Array.from({ length: modulo.n[i] }, () => <i />)}</div>
+          </li>
+        ))}
+      </ol>
     </section>
 
-    <!-- LA APP: bento -->
-    <section class="bento-sec" id="app">
-      <div class="wrap">
-        <span class="kicker">La app</span>
-        <h2 class="sec-title">Todo lo que necesitas para llegar listo.</h2>
-        <div class="bento">
-          <article class="tile w2">
-            <div><h3>Simulacros como el examen</h3><p>El mismo formato y duración: 90 preguntas en 3 horas.</p></div>
-            <div class="exam" aria-hidden="true"><div class="exam-top"><span>Pregunta 34 de 90</span><span>02:15:40</span></div><div class="bar"><i></i></div></div>
-          </article>
-          <article class="tile">
-            <h3>Cuenta regresiva</h3>
-            <div class="count" aria-hidden="true">23<small>días para tu examen</small></div>
-          </article>
-          <article class="tile">
-            <div><h3>Práctica por tema</h3><p>Ve directo a lo que más te cuesta.</p></div>
-            <div class="topics" aria-hidden="true">
-              <div class="topic"><span>Álgebra</span><div class="bar"><i style="width:45%;background:#C8553D"></i></div><b>45%</b></div>
-              <div class="topic"><span>Biología</span><div class="bar"><i style="width:68%;background:#C98510"></i></div><b>68%</b></div>
-              <div class="topic"><span>R. Verbal</span><div class="bar"><i style="width:86%;background:#15A98C"></i></div><b>86%</b></div>
-            </div>
-          </article>
-          <article class="tile w2">
-            <div><h3>Un plan con IA, cada día</h3><p>Qué estudiar hoy según tu nivel y la carrera que quieres.</p></div>
-            <div class="plan" aria-hidden="true">
-              <div class="done">Repaso de Biología celular <span>12 preg.</span></div>
-              <div>Ecuaciones de segundo grado <span>15 preg.</span></div>
-              <div>Comprensión lectora <span>10 preg.</span></div>
-            </div>
-          </article>
-        </div>
+    <section id="carreras" class="bloques">
+      <div class="bloque afin">
+        <h2>¿Con qué carrera encajas más?</h2>
+        <p>La app compara lo que dominas con lo que pide cada una de las 28 carreras de la UNC.</p>
+        <ul class="tablas">
+          {modulos.map((m) => <li data-modulo={m.letra} style={`--v:${EJEMPLO[m.letra]}%`}><span>{m.nombre}</span><b>{EJEMPLO[m.letra]}&nbsp;%</b></li>)}
+        </ul>
+        <div class="asoma"><Panda atuendo={inicial.atuendo} /></div>
+        <p class="carta">Son cifras de ejemplo. Tu afinidad es una guía para estudiar: no asegura el ingreso.</p>
       </div>
-    </section>
 
-    <!-- MÓDULOS: paradas en una trayectoria -->
-    <section class="mods-sec" id="modulos">
-      <div class="wrap">
-        <div class="mods-head">
-          <div><span class="kicker">Cobertura completa</span><h2 class="sec-title">Los 5 módulos del examen.</h2></div>
-          <p class="lead">Práctica adaptada a las carreras de cada módulo de la UNC. <a class="lead-link" href="/admision-unc/">Fechas, vacantes y puntaje del examen de admisión</a></p>
-        </div>
-        <div class="route" id="route">
-          <svg class="route-line" aria-hidden="true"><path id="route-path"/></svg>
-          <ol class="stops">
-            <li class="stop" style="--c:#1B3D6E"><span class="dot">A</span><div><h3>Ingenierías y Ciencias Económicas</h3><p>Ing. de Sistemas · Ing. Civil · Economía</p></div></li>
-            <li class="stop" style="--c:#C8553D"><span class="dot">B</span><div><h3>Ciencias de la Salud</h3><p>Medicina Humana · Medicina Veterinaria</p></div></li>
-            <li class="stop" style="--c:#6B4FA0"><span class="dot">C</span><div><h3>Ciencias Sociales y Educación</h3><p>Derecho · Educación · Sociología</p></div></li>
-            <li class="stop" style="--c:#0E7A65"><span class="dot">D</span><div><h3>Ciencias Agrarias</h3><p>Agronomía · Ing. Forestal · Ing.&nbsp;Zootecnista</p></div></li>
-            <li class="stop" style="--c:#8A5600"><span class="dot">E</span><div><h3>Ciencias Biológicas</h3><p>Biología y Biotecnología · Enfermería · Obstetricia</p></div></li>
-          </ol>
-        </div>
+      <div class="bloque test">
+        <h2>¿Ni idea de qué estudiar?</h2>
+        <p class="preg">¿Qué actividad disfrutas más en tu tiempo libre?</p>
+        <div class="resp">{test.map(([t, m]) => <button type="button" data-m={m}>{t}</button>)}</div>
+        <div class="sale" aria-live="polite"><p>El test vocacional tiene 8 preguntas o menos. Esta es la primera.</p></div>
       </div>
-    </section>
 
-    <!-- TESTIMONIOS -->
-    <section class="voices" id="voces">
-      <div class="wrap">
-        <span class="kicker">Quienes ya la usaron</span>
-        <h2 class="sec-title">Esto dicen los estudiantes.</h2>
-        <figure class="quote-big">
-          <span class="mark" aria-hidden="true">“</span>
-          <div>
-            <blockquote>Te ayuda a mejorar: practicas y te llenas de conocimiento. Entras a la aplicación y aplicas el conocimiento para validar si tu esfuerzo en verdad es correcto, y saber en qué estás fallando. Muchas veces nos enfocamos en seguir aprendiendo lo que sabemos y no ponemos empeño en los cursos en los que estamos mal, y la aplicación me guio para estudiar correctamente.</blockquote>
-            <figcaption>Estudiante · acceso anticipado</figcaption>
+      <div class="bloque gratis">
+        <span class="ranura" aria-hidden="true"></span>
+        <div class="papel">
+          <div class="recibo">
+            <h2>Tu cuenta</h2>
+            <dl>
+              {cuenta.map((q) => <div><dt>{q}</dt><dd>S/&nbsp;0</dd></div>)}
+              <div><dt>Anuncios</dt><dd>No hay</dd></div>
+              <div class="total"><dt>Total</dt><dd><small>S/</small>0</dd></div>
+            </dl>
+            <p>Solo necesitas internet.</p>
           </div>
-        </figure>
-        <div class="quotes">
-          <figure class="quote"><blockquote>Me ayudó a saber qué temas repasar y qué plan seguir.</blockquote><figcaption>Estudiante · acceso anticipado</figcaption></figure>
-          <figure class="quote"><blockquote>La recomiendo porque están los exámenes pasados, los puedes practicar y te dice qué reforzar.</blockquote><figcaption>Estudiante · acceso anticipado</figcaption></figure>
-          <figure class="quote"><blockquote>Me ayudó mucho en poco tiempo. Ojalá hubiera podido usarla mucho antes.</blockquote><figcaption>Estudiante · acceso anticipado</figcaption></figure>
+        </div>
+      </div>
+
+      <!-- Las vacantes de la carrera elegida: el ancho de cada bloque es su número. Datos oficiales, src/data/proceso.ts -->
+      <div class="bloque guia">
+        <h2 aria-live="polite" aria-atomic="true"><span class="vcar">{CARRERA}</span> tuvo <b class="vtot">{sedes.reduce((t, x) => t + x[1], 0)}</b> vacantes.</h2>
+        <p>Fue en el último proceso, {PROCESO}, contando todas las modalidades. En la guía están las fechas, los puntajes y la fuente de cada dato.</p>
+        <div class="ir">
+          <a class="btn" href="/admision-unc/">Ver la guía de admisión</a>
+          <button class="otra-car" type="button" aria-haspopup="dialog">Cambiar carrera</button>
+        </div>
+        <div class="gradas">
+          <div class="sobre-sedes"><Panda atuendo={inicial.atuendo} /><p class="globo">Yo quiero una.</p></div>
+          <ol class="sedes">{[0, 1, 2].map((i) => <li style={`flex-grow:${sedes[i]?.[1] ?? 0}`} hidden={!sedes[i]}><b>{sedes[i]?.[1]}</b><span>{sedes[i]?.[0]}</span></li>)}</ol>
         </div>
       </div>
     </section>
 
-    <!-- CIERRE -->
-    <section class="closing" id="cierre">
-      <svg class="closing-art" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <g transform="translate(1180 140)">
-          <circle class="ring" r="240" stroke-opacity=".06"/>
-          <circle class="ring" r="160" stroke-opacity=".08" stroke-dasharray="3 7"/>
-          <circle class="ring" r="90" stroke-opacity=".12"/>
-        </g>
-        <path class="closing-arc" d="M-20 540 C 280 500 520 380 760 290 S 1060 170 1180 140"/>
-        <circle cx="1180" cy="140" r="12" fill="#F5A623"/>
-      </svg>
-      <div class="wrap closing-inner">
-        <span class="kicker">Tu próximo paso</span>
-        <h2>Empieza hoy. Tu examen no espera.</h2>
-        <p class="lead">Descarga AcademIA y mira tu afinidad subir desde la primera práctica.</p>
-        <div class="stores">
-          <a class="store" href={APP_STORE_URL}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
-            <span><small>Descargar en el</small><b>App Store</b></span>
-          </a>
-          <a class="store" href={PLAY_URL}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924z"/><path fill="#34A853" d="M13.544 10.989l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973z"/><path fill="#EA4335" d="M13.544 13.056l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"/><path fill="#FBBC04" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594z"/></svg>
-            <span><small>DISPONIBLE EN</small><b>Google Play</b></span>
-          </a>
-        </div>
-        <p class="stores-note">Gratis en iOS y Android.</p>
+    <!-- Testimonios: textuales y con permiso, confirmado por el dueño el 31-dic-2026. No se editan ni se añaden otros sin su
+         confirmación. Lo único añadido es <mark>: lo que el lápiz subraya al llegar -->
+    <section id="voces" aria-labelledby="voces-t">
+      <div class="quienes">
+        <h2 id="voces-t">Esto dicen los estudiantes.</h2>
+        <p>La usaron con acceso anticipado. Son sus palabras, tal cual.</p>
+        <span class="lapiz" aria-hidden="true"><svg viewBox="0 0 240 64"><path d="M70 4L9 28.5a3.8 3.8 0 0 0 0 7L70 60z" fill="#fdecc8" /><path d="M70 42L7 33.5c.4.8 1 1.6 2 2L70 60z" fill="#f0d3a0" /><path d="M32 19.3L9 28.5a3.8 3.8 0 0 0 0 7l23 9.2c-3.5-8-3.5-17.4 0-25.4z" fill="#fbb73c" /><path d="M29.8 36.6L7 33.5c.4.8 1 1.6 2 2l23 9.2a28 28 0 0 1-2.2-8.1z" fill="#f59e0b" /><path d="M70 4h110v18H67c-7-4-6-14 3-18z" fill="#ffdc94" /><path d="M67 22h113v20H67c-9-4.5-9-15.5 0-20z" fill="#fbb73c" /><path d="M67 42h113v18H70c-9-4-10-14-3-18z" fill="#f59e0b" /><path d="M196 5h16a20 20 0 0 1 20 20v14a20 20 0 0 1-20 20h-16z" fill="#fbc9c4" /><path d="M196 42h36a20 20 0 0 1-20 17h-16z" fill="#f5a19b" /><path d="M180 2h18a4 4 0 0 1 4 4v36h-26V6a4 4 0 0 1 4-4z" fill="#1e3a8a" /><path d="M176 42h26v16a4 4 0 0 1-4 4h-18a4 4 0 0 1-4-4z" fill="#152c6e" /></svg></span>
       </div>
+      <div class="dichos">
+        <blockquote class="largo">Te ayuda a mejorar: practicas y te llenas de conocimiento. Entras a la aplicación y aplicas el conocimiento para validar si tu esfuerzo en verdad es correcto, y <mark>saber en qué estás fallando</mark>. Muchas veces nos enfocamos en seguir aprendiendo lo que sabemos y no ponemos empeño en los cursos en los que estamos mal, y <mark>la aplicación me guio para estudiar correctamente</mark>.</blockquote>
+        <blockquote>Me ayudó a saber <mark>qué temas repasar</mark> y qué plan seguir.</blockquote>
+        <blockquote>La recomiendo porque están los exámenes pasados, los puedes practicar y <mark>te dice qué reforzar</mark>.</blockquote>
+        <blockquote>Me ayudó mucho en poco tiempo. <mark>Ojalá hubiera podido usarla mucho antes.</mark></blockquote>
+      </div>
+    </section>
+
+    <section id="descargar">
+      <h2>¿Empezamos?</h2>
+      <p>Hoy bastan 10 preguntas.</p>
+      <Tiendas />
+      <div class="espera"><Panda atuendo={inicial.atuendo} /><p class="globo">Yo llevo el lápiz.</p></div>
     </section>
   </main>
+  <Pie />
+  <Selector elegida={CARRERA} />
 
-  <footer class="footer">
-    <div class="wrap">
-      <div class="footer-top">
-        <div class="footer-brand">
-          <a class="brand" href="#inicio" aria-label="AcademIA, inicio"><img src="/academia-logo.svg" alt="" width="32" height="32" /><span class="wordmark">Academ<b>IA</b></span></a>
-          <p>Preparación para la admisión a la Universidad Nacional de Cajamarca. Proyecto independiente, no oficial de la UNC.</p>
-        </div>
-        <div class="footer-cols">
-          <div><h2 class="footer-h">Guías</h2><a href="/admision-unc/">Examen de admisión UNC</a></div>
-          <div><h2 class="footer-h">Legal</h2><a href="/docs/terms-of-use/">Términos de uso</a><a href="/docs/privacy-policy/">Política de privacidad</a><a href="/docs/delete-account/">Eliminar cuenta</a></div>
-          <div><h2 class="footer-h">Contacto</h2><a href="mailto:dev.academiaunc.app@gmail.com">dev.academiaunc.app@gmail.com</a><span>academiaquest.app</span></div>
-        </div>
-      </div>
-      <div class="footer-bottom"><span>Hecho en Cajamarca, Perú</span><span>© 2026 AcademIA</span></div>
-    </div>
-  </footer>
-
-  <script is:inline>
-    (function () {
-      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var $ = function (id) { return document.getElementById(id); };
-      function clamp(v) { return Math.min(1, Math.max(0, v)); }
-
-      /* ── Menú móvil ── */
-      var nav = $('nav'), toggle = $('nav-toggle');
-      var navLinks = [].slice.call(document.querySelectorAll('.nav-links a'));
-      function setMenu(open) {
-        nav.classList.toggle('open', open);
-        toggle.setAttribute('aria-expanded', String(open));
-        toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
-      }
-      toggle.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
-      navLinks.forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); toggle.focus(); } });
-      document.addEventListener('click', function (e) { if (!nav.contains(e.target)) setMenu(false); });
-      window.matchMedia('(min-width: 941px)').addEventListener('change', function (e) { if (e.matches) setMenu(false); });
-
-      /* ── "Descargar": en el móvil va directo a su tienda; en computadora sigue llevando al hero, donde están las dos ── */
-      var cta = $('nav-cta'), ua = navigator.userAgent;
-      /* iPadOS se presenta como Mac; se distingue por la pantalla táctil */
-      var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      var store = isIOS ? cta.getAttribute('data-ios') : /Android/i.test(ua) ? cta.getAttribute('data-android') : null;
-      if (store) cta.setAttribute('href', store);
-
-      /* ── Scroll spy del menú ── */
-      if ('IntersectionObserver' in window) {
-        var spy = new IntersectionObserver(function (es) {
-          es.forEach(function (e) {
-            if (!e.isIntersecting) return;
-            navLinks.forEach(function (l) { l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id); });
-          });
-        }, { rootMargin: '-40% 0px -55% 0px' });
-        ['como', 'app', 'modulos', 'voces'].forEach(function (id) { var el = $(id); if (el) spy.observe(el); });
-      }
-
-      /* ── Cierre: la trayectoria se dibuja al llegar ── */
-      var closing = $('cierre');
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (es, o) { es.forEach(function (e) { if (e.isIntersecting) { closing.classList.add('seen'); o.disconnect(); } }); }, { threshold: .3 }).observe(closing);
-      } else closing.classList.add('seen');
-
-      /* ── Módulos: la trayectoria une los puntos y se dibuja al llegar ── */
-      var route = $('route'), routePath = $('route-path'), drawn = false;
-      function routeD() {
-        var box = route.getBoundingClientRect();
-        var pts = [].map.call(route.querySelectorAll('.dot'), function (d) { var r = d.getBoundingClientRect(); return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top]; });
-        var d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
-        for (var i = 0; i < pts.length - 1; i++) {
-          var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-          var c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-          d += ' C' + c1[0].toFixed(1) + ' ' + c1[1].toFixed(1) + ' ' + c2[0].toFixed(1) + ' ' + c2[1].toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
-        }
-        routePath.setAttribute('d', d);
-        var len = routePath.getTotalLength();
-        routePath.style.transition = 'none';
-        routePath.style.strokeDasharray = len;
-        routePath.style.strokeDashoffset = (!drawn && !reduce) ? len : 0;
-      }
-      routeD();
-      if ('IntersectionObserver' in window && !reduce) {
-        new IntersectionObserver(function (es, o) {
-          es.forEach(function (e) {
-            if (!e.isIntersecting) return;
-            drawn = true;
-            requestAnimationFrame(function () { routePath.style.transition = 'stroke-dashoffset 1.8s cubic-bezier(.22,1,.36,1)'; routePath.style.strokeDashoffset = 0; });
-            o.disconnect();
-          });
-        }, { threshold: .35 }).observe(route);
-      } else { drawn = true; routeD(); }
-      window.addEventListener('resize', routeD);
-
-      /* ── Cómo funciona: el scroll mueve el medidor, la ficha por la cadena y la tira de respuestas ── */
-      var stepsEl = $('steps'), steps = [].slice.call(stepsEl.children);
-      var ring = $('g-ring'), num = $('g-num'), state = $('g-state'), token = $('token'), halo = $('halo');
-      var segs = [$('seg0'), $('seg1'), $('seg2')];
-      var answers = [].slice.call(document.querySelectorAll('#answers li'));
-      var pattern = [1, 0, 1, 1, 0, 1, 1, 1, 0, 1];
-      var C = 2 * Math.PI * 84, nodesX = [50, 163, 277, 390];
-      /* tramo de scroll en que la ficha recorre cada flecha, y umbral para pasar de estado */
-      var windows = [[0.08, 0.28], [0.36, 0.58], [0.66, 0.88]];
-      function piece(p, pts) {
-        for (var i = 1; i < pts.length; i++) if (p <= pts[i][0]) { var a = pts[i - 1], b = pts[i]; return a[1] + (b[1] - a[1]) * (p - a[0]) / (b[0] - a[0]); }
-        return pts[pts.length - 1][1];
-      }
-      function band(v) { return v < 40 ? ['CRÍTICO', '#C8553D'] : v < 71 ? ['EN PROGRESO', '#C98510'] : ['SÓLIDO', '#15A98C']; }
-      var lastState = -1;
-      function renderStory() {
-        var r = stepsEl.getBoundingClientRect(), vh = window.innerHeight;
-        var p = clamp((vh * 0.5 - r.top) / Math.max(1, r.height - vh * 0.2));
-        if (reduce) p = [0, 0.5, 1][Math.round(p * 2)];
-        var v = piece(p, [[0, 34], [0.5, 61], [1, 88]]), b = band(v);
-        ring.style.strokeDashoffset = String(C * (1 - v / 100));
-        ring.style.stroke = b[1];
-        num.textContent = String(Math.round(v));
-        state.textContent = b[0];
-        state.setAttribute('fill', b[1]);
-
-        var k = p < windows[1][0] ? 0 : p < windows[2][0] ? 1 : 2;
-        var s = clamp((p - windows[k][0]) / (windows[k][1] - windows[k][0]));
-        var pt = segs[k].getPointAtLength(segs[k].getTotalLength() * s);
-        token.setAttribute('cx', pt.x.toFixed(1));
-        token.setAttribute('cy', pt.y.toFixed(1));
-
-        var st = p < windows[0][1] ? 0 : p < windows[1][1] ? 1 : p < windows[2][1] ? 2 : 3;
-        if (st !== lastState) {
-          lastState = st;
-          for (var i = 0; i < 4; i++) {
-            $('n' + i).setAttribute('class', 'node' + (i === st ? ' on' : i < st ? ' done' : ''));
-            $('t' + i).setAttribute('class', 'glyph' + (i === st ? ' on' : i < st ? ' done' : ''));
-            $('l' + i).setAttribute('class', 'lbl' + (i === st ? ' on' : ''));
-          }
-          halo.setAttribute('cx', nodesX[st]);
-        }
-        var filled = Math.round(p * answers.length);
-        answers.forEach(function (a, i) { a.className = i < filled ? (pattern[i] ? 'ok' : 'ko') : ''; });
-        var idx = Math.min(2, Math.floor(p * 3));
-        steps.forEach(function (el, i) { el.classList.toggle('on', i === idx); });
-      }
-      var ticking = false;
-      window.addEventListener('scroll', function () {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(function () { ticking = false; renderStory(); });
-      }, { passive: true });
-      window.addEventListener('resize', renderStory);
-      renderStory();
-    })();
-  </script>
+  <script is:inline type="application/json" id="muestra" set:html={JSON.stringify(muestra)} />
+  <script>
+  import { empieza } from "../scripts/portada";
+  requestAnimationFrame(() => setTimeout(empieza));
+</script>
 </Layout>
-
-<style>
-/* Layout: papel claro, columna de 1200px. La trayectoria del isotipo (nodo azul → anillos → nodo dorado)
-   es el hilo de la página: se dibuja en el hero, une los módulos y vuelve en el cierre oscuro. Cada sección
-   tiene una forma distinta para que la página no se sienta repetitiva. */
-.wrap { max-width: 1200px; margin: 0 auto; padding-inline: clamp(16px, 5vw, 64px); }
-:global(h1), :global(h2), :global(h3) { font-family: var(--f-display); font-weight: 700; letter-spacing: -.01em; text-wrap: balance; margin: 0; }
-p { margin: 0; }
-.kicker { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--navy); }
-.kicker::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex: none; }
-.lead { font-size: clamp(17px, 1.6vw, 19px); color: var(--muted); max-width: 52ch; }
-.sec-title { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.1; margin-top: 14px; }
-/* Las anclas del menú no deben quedar bajo la barra fija */
-section[id]:not(.hero) { scroll-margin-top: 68px; }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
-
-/* ── Botones de tienda ── */
-.stores { display: flex; flex-wrap: wrap; gap: 12px; }
-.store { display: inline-flex; align-items: center; gap: 11px; padding: 11px 20px 11px 16px; border-radius: 14px; background: var(--ink); color: var(--paper); transition: transform .2s var(--ease), background .2s; }
-.store:hover { transform: translateY(-2px); background: var(--navy-deep); }
-.store svg { width: 26px; height: 26px; flex: none; }
-.store small { display: block; font-size: 11px; line-height: 1.1; opacity: .85; letter-spacing: .02em; }
-.store b { display: block; font-size: 17px; line-height: 1.2; font-weight: 700; }
-.closing .store { background: var(--paper); color: var(--ink); }
-.closing .store:hover { background: #FFFFFF; }
-
-/* ── Nav ── */
-.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: rgba(247, 246, 243, .94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
-.nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 68px; }
-.brand { display: flex; align-items: center; gap: 11px; color: var(--ink); }
-.brand img { border-radius: 8px; flex: none; }
-.wordmark { font-family: var(--f-display); font-weight: 700; font-size: 21px; }
-.wordmark b { color: var(--teal-ink); font-weight: 700; }
-.nav-right { display: flex; align-items: center; gap: 28px; }
-.nav-links { display: flex; gap: 28px; }
-.nav-links a { font-size: 14px; font-weight: 500; color: var(--muted); transition: color .16s; }
-.nav-links a:hover, .nav-links a.active { color: var(--ink); }
-.nav-cta { font-size: 14px; font-weight: 700; color: var(--paper); background: var(--navy); padding: 9px 16px; border-radius: 10px; white-space: nowrap; }
-.nav-cta:hover { background: var(--navy-deep); }
-.nav-toggle { display: none; width: 44px; height: 44px; border: 0; background: none; border-radius: 10px; color: var(--ink); }
-.nav-toggle svg { width: 24px; height: 24px; }
-@media (max-width: 940px) {
-  .nav-toggle { display: inline-flex; align-items: center; justify-content: center; margin-right: -10px; }
-  .nav-right { gap: 8px; }
-  .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--paper); border-bottom: 1px solid var(--line); padding: 4px clamp(16px, 5vw, 64px) 12px; }
-  .nav.open .nav-links { display: flex; }
-  .nav-links a { padding: 13px 0; font-size: 16px; border-bottom: 1px solid var(--line); }
-  .nav-links a:last-child { border-bottom: 0; }
-}
-
-/* ── Hero ── */
-.hero { scroll-margin-top: 120px; position: relative; overflow: hidden; padding-block: clamp(40px, 7vw, 88px) clamp(56px, 8vw, 104px); }
-.hero-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.hero-arc { fill: none; stroke: var(--navy); stroke-width: 2; stroke-linecap: round; stroke-opacity: .38; stroke-dasharray: 1500; stroke-dashoffset: 1500; animation: draw 2.2s var(--ease) .2s forwards; }
-.ring { fill: none; stroke: var(--navy); }
-.node-end { fill: var(--gold); transform-origin: 1238px 128px; animation: pop .6s var(--ease) 2.2s both; }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-@keyframes pop { from { transform: scale(0); } }
-.hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
-.hero h1 { font-size: clamp(40px, 5.4vw, 64px); line-height: 1.06; margin: 22px 0 26px; }
-.hl { position: relative; display: inline-block; color: var(--navy); }
-.hl svg { position: absolute; left: -2%; bottom: -.18em; width: 104%; height: .42em; overflow: visible; }
-.hl path { fill: none; stroke: var(--gold); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 420; stroke-dashoffset: 420; animation: draw 1.1s var(--ease) .5s forwards; }
-.lead strong { color: var(--ink); font-weight: 600; }
-.lead-link { color: var(--navy); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.hero .stores { margin-top: 34px; }
-.badge-new { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; font-size: 13px; font-weight: 600; color: var(--teal-ink); }
-.badge-new::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px rgba(21, 169, 140, .18); }
-.hero-phone { min-width: 0; animation: phone-in 1s var(--ease) .15s both; }
-@keyframes phone-in { from { transform: translateY(40px); } }
-
-/* ── Las tres dudas ── */
-.asks { padding-block: clamp(64px, 9vw, 112px); border-top: 1px solid var(--line); }
-.asks-list { list-style: none; margin: 32px 0 0; padding: 0; }
-.ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; padding-block: 26px; border-bottom: 1px solid var(--line); }
-.ask:first-child { border-top: 1px solid var(--line); }
-.ask-q { font-weight: 600; font-size: clamp(22px, 3vw, 34px); line-height: 1.2; }
-.ask-a { margin-top: 8px; font-size: 17px; color: var(--muted); max-width: 46ch; }
-.ask-a b { color: var(--ink); font-weight: 600; }
-/* Trozo de pantalla: se lee como captura de la app, no como control (sin flecha, sin hover, sin cursor) */
-.peek { width: 280px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; font-size: 13px; box-shadow: 0 14px 30px -24px rgba(15, 39, 72, .45); }
-.peek-h { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.peek-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.pill { font-style: normal; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
-.pill.nov { color: #9C3A27; background: rgba(200, 85, 61, .12); }
-.pill.apr { color: var(--gold-ink); background: rgba(245, 166, 35, .16); }
-.pill.exp { color: var(--teal-ink); background: rgba(21, 169, 140, .14); }
-.peek-score { font-family: var(--f-display); font-weight: 700; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
-.peek-score small { font-family: var(--f-body); font-size: 13px; font-weight: 500; color: var(--muted); }
-.peek-score em { font-family: var(--f-body); font-style: normal; font-size: 13px; color: var(--teal-ink); margin-left: 6px; }
-.peek-bar { height: 6px; border-radius: 99px; background: #ECEAE3; overflow: hidden; }
-.peek-bar i { display: block; height: 100%; width: 62%; background: var(--navy); }
-.peek-aff { grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 12px; }
-.peek-aff svg { width: 56px; height: 56px; }
-.peek-aff b { display: block; font-family: var(--f-display); font-size: 22px; line-height: 1.1; }
-
-/* ── Cómo funciona ── */
-.story { background: var(--paper-2); border-block: 1px solid var(--line); padding-block: clamp(64px, 9vw, 112px) 0; }
-.story-head { text-align: center; max-width: 720px; margin: 0 auto clamp(24px, 4vw, 40px); }
-.story-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
-.story-visual { position: sticky; top: calc(88px + env(safe-area-inset-top, 0px)); display: grid; justify-items: center; gap: 18px; padding-block: 20px; }
-.gauge { width: min(260px, 64vw); aspect-ratio: 1; max-width: 100%; }
-.g-bg { fill: none; stroke: #ECEAE3; stroke-width: 18; }
-.g-fg { fill: none; stroke-width: 18; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 110px 110px; transition: stroke .5s; }
-.g-num { font-family: var(--f-display); font-weight: 700; font-size: 52px; fill: var(--ink); font-variant-numeric: tabular-nums; }
-.g-pct { font-family: var(--f-display); font-size: 22px; fill: var(--muted); }
-.g-state { font-family: var(--f-body); font-weight: 700; font-size: 12px; letter-spacing: .14em; }
-.gauge-caption { text-align: center; }
-.gauge-caption strong { display: block; font-family: var(--f-display); font-size: 19px; }
-.gauge-caption span { font-size: 14px; color: var(--muted); }
-.markov-card { width: min(460px, 100%); background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 16px 16px 14px; }
-.markov-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.markov-head b { color: var(--navy); letter-spacing: .04em; text-transform: none; font-size: 13px; }
-.markov { width: 100%; display: block; margin-top: 4px; }
-.arc { fill: none; stroke: var(--navy); stroke-width: 2; stroke-dasharray: 4 5; }
-.halo { fill: none; stroke: var(--gold); stroke-width: 2; opacity: .55; transform-box: fill-box; transform-origin: center; animation: halo 2.2s ease-out infinite; }
-@keyframes halo { from { transform: scale(.85); } to { transform: scale(1.18); } }
-.node { fill: var(--paper-2); stroke: rgba(21, 24, 31, .28); stroke-width: 2; transition: fill .4s, stroke .4s; }
-.node.done { fill: var(--navy-tint); stroke: var(--navy); }
-.node.on { fill: var(--navy); stroke: var(--navy); }
-.glyph { font-family: var(--f-display); font-weight: 700; font-size: 15px; fill: var(--muted); transition: fill .4s; }
-.glyph.on { fill: var(--on-dark); }
-.glyph.done { fill: var(--navy); }
-.lbl { font-family: var(--f-body); font-size: 11.5px; font-weight: 600; fill: var(--muted); }
-.lbl.on { fill: var(--navy); font-weight: 700; }
-.token { fill: var(--gold); stroke: var(--paper-2); stroke-width: 2.5; }
-.answers { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--muted); }
-.answers ol { display: flex; gap: 5px; list-style: none; margin: 0; padding: 0; }
-.answers li { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid rgba(21, 24, 31, .2); display: grid; place-items: center; transition: background .3s, border-color .3s; }
-.answers li.ok { background: var(--teal); border-color: var(--teal); }
-.answers li.ko { background: var(--paper-2); border-color: var(--coral); }
-.answers li.ko::after { content: ""; width: 7px; height: 1.6px; background: var(--coral); transform: rotate(45deg); }
-.steps { list-style: none; margin: 0; padding: 0; }
-.step { min-height: 72vh; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding-block: 40px; }
-.step-n { font-family: var(--f-display); font-weight: 700; font-size: 15px; color: var(--muted); display: flex; align-items: center; gap: 12px; transition: color .4s; }
-.step-n::after { content: ""; flex: 1; max-width: 120px; height: 2px; background: var(--line); transition: background .4s; }
-.step h3 { font-size: clamp(26px, 3vw, 36px); line-height: 1.15; color: var(--muted); transition: color .4s; }
-.step p { font-size: 18px; color: var(--muted); max-width: 46ch; transition: color .4s; }
-.step.on .step-n { color: var(--gold-ink); }
-.step.on .step-n::after { background: var(--gold); }
-.step.on h3, .step.on p { color: var(--ink); }
-
-/* ── La app: bento ── */
-.bento-sec { padding-block: clamp(64px, 9vw, 112px); }
-.bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
-.tile { background: var(--paper-2); border: 1px solid var(--line); border-radius: 22px; padding: 24px; display: grid; gap: 14px; align-content: space-between; min-height: 240px; overflow: hidden; }
-.tile.w2 { grid-column: span 2; }
-.tile h3 { font-size: 20px; }
-.tile p { font-size: 15px; color: var(--muted); }
-.exam { background: var(--paper); border-radius: 14px; padding: 14px 16px; border: 1px solid var(--line); }
-.exam-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.exam-top span:last-child { color: var(--navy); }
-.bar { height: 6px; border-radius: 99px; background: #ECEAE3; margin-top: 10px; overflow: hidden; }
-.bar i { display: block; height: 100%; width: 38%; background: var(--navy); border-radius: 99px; }
-.count { font-family: var(--f-display); font-weight: 700; font-size: 76px; line-height: .9; color: var(--navy); font-variant-numeric: tabular-nums; }
-.count small { display: block; font-family: var(--f-body); font-size: 14px; font-weight: 600; color: var(--muted); margin-top: 8px; }
-.topics { display: grid; gap: 10px; }
-.topic { display: grid; grid-template-columns: 76px minmax(0, 1fr) 38px; gap: 10px; align-items: center; font-size: 13px; }
-.topic .bar { margin: 0; }
-.topic b { font-variant-numeric: tabular-nums; text-align: right; }
-.plan { display: grid; gap: 8px; }
-.plan div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; font-size: 14px; }
-.plan div span { color: var(--muted); font-size: 13px; }
-.plan .done { text-decoration: line-through; color: var(--muted); }
-
-/* ── Módulos: paradas de una trayectoria que sube (la línea la traza el script) ── */
-.mods-sec { padding-block: 0 clamp(64px, 9vw, 112px); }
-.mods-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; }
-.route { position: relative; margin-top: 44px; }
-.route-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.route-line path { fill: none; stroke: var(--navy); stroke-width: 2; stroke-linecap: round; stroke-opacity: .35; }
-.stops { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; position: relative; }
-.stop { display: grid; gap: 14px; align-content: start; }
-.stop:nth-child(1) { margin-top: 136px; }
-.stop:nth-child(2) { margin-top: 70px; }
-.stop:nth-child(3) { margin-top: 32px; }
-.stop:nth-child(4) { margin-top: 10px; }
-.dot { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-display); font-weight: 700; font-size: 22px; color: var(--c); background: var(--paper); border: 2.5px solid var(--c); box-shadow: 0 0 0 7px var(--paper), 0 0 0 9px color-mix(in srgb, var(--c) 28%, transparent); position: relative; }
-.stop h3 { font-size: 18px; line-height: 1.25; }
-.stop p { font-size: 14px; color: var(--muted); margin-top: 6px; }
-
-/* ── Testimonios ── */
-.voices { background: var(--paper-2); border-top: 1px solid var(--line); padding-block: clamp(64px, 9vw, 112px); }
-.quote-big { margin: 36px 0 0; background: var(--navy); color: var(--on-dark); border-radius: 26px; padding: clamp(28px, 5vw, 56px); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(16px, 3vw, 36px); }
-.mark { font-family: var(--f-display); font-size: clamp(64px, 9vw, 120px); line-height: .7; color: var(--gold); }
-.quote-big blockquote { margin: 0; font-family: var(--f-display); font-size: clamp(18px, 2vw, 23px); font-weight: 500; line-height: 1.5; }
-.quote-big figcaption { margin-top: 18px; font-size: 13px; font-weight: 600; color: var(--on-dark-muted); }
-.quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
-.quote { margin: 0; padding: 22px; border-radius: 18px; border: 1px solid var(--line); background: var(--paper); display: grid; gap: 14px; align-content: space-between; }
-.quote blockquote { margin: 0; }
-.quote figcaption { font-size: 13px; font-weight: 600; color: var(--muted); }
-
-/* ── Cierre: el único momento oscuro ── */
-.closing { position: relative; overflow: hidden; background: var(--navy-deep); color: var(--on-dark); padding-block: clamp(72px, 10vw, 128px); }
-.closing-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.closing-art .ring { stroke: var(--on-dark); }
-.closing-arc { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-opacity: .5; stroke-dasharray: 1600; stroke-dashoffset: 0; }
-:global(.js) .closing-arc { stroke-dashoffset: 1600; transition: stroke-dashoffset 2s var(--ease); }
-:global(.js) .closing.seen .closing-arc { stroke-dashoffset: 0; }
-.closing .kicker { color: var(--gold); }
-.closing h2 { font-size: clamp(36px, 5vw, 60px); line-height: 1.06; margin-top: 18px; max-width: 14ch; }
-.closing .lead { color: var(--on-dark-muted); margin-top: 18px; }
-.closing .stores { margin-top: 32px; }
-.stores-note { margin-top: 12px; font-size: 13px; color: var(--on-dark-muted); }
-.closing-inner { position: relative; }
-
-/* ── Footer ── */
-.footer { padding-block: 48px 32px; }
-.footer-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
-.footer-brand p { max-width: 36ch; margin-top: 14px; font-size: 14px; color: var(--muted); }
-.footer-cols { display: flex; gap: 56px; flex-wrap: wrap; }
-.footer-h { margin: 0 0 12px; font-family: var(--f-body); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.footer-cols a, .footer-cols span { display: block; font-size: 14px; color: var(--ink); margin-bottom: 8px; }
-.footer-cols a:hover { color: var(--navy); text-decoration: underline; }
-.footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 20px; font-size: 13px; color: var(--muted); }
-
-/* ── Responsive ── */
-@media (max-width: 900px) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr); }
-  .ask { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .peek { width: 100%; max-width: 360px; }
-  .story-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .story-visual { top: calc(68px + env(safe-area-inset-top, 0px)); z-index: 2; background: var(--paper-2); grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: 12px 14px; padding-block: 12px; border-bottom: 1px solid var(--line); }
-  .gauge { width: 104px; }
-  .gauge-caption { text-align: left; }
-  .markov-card { grid-column: 1 / -1; padding: 10px 12px; }
-  .step { min-height: 64vh; }
-  .bento { grid-template-columns: minmax(0, 1fr); }
-  .tile.w2 { grid-column: auto; }
-  .stops { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-  .stop, .stop:nth-child(n) { margin-top: 0; grid-template-columns: 52px minmax(0, 1fr); align-items: start; gap: 18px; }
-  .quotes { grid-template-columns: minmax(0, 1fr); }
-  .quote-big { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .mark { height: .45em; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-arc, .hl path { animation: none; stroke-dashoffset: 0; }
-  .node-end, .hero-phone, .halo { animation: none; }
-  :global(.js) .closing-arc { transition: none; stroke-dashoffset: 0; }
-  .store, .step-n, .step h3, .step p, .node, .glyph { transition: none; }
-}
-</style>

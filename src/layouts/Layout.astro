@@ -1,17 +1,21 @@
 ---
 import "../styles/global.css";
+import { APP_STORE_URL, PLAY_URL } from "../data/tiendas";
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
+  /** Color de arriba de la página: llega hasta la barra de estado del celular (src/scripts/barra.ts) */
+  color?: string;
 }
 
 const {
   title = "AcademIA — Preparación examen de admisión UNC",
   description = "AcademIA: preparación para el examen de admisión a la UNC (Cajamarca). Preguntas de exámenes pasados, plan de estudio y tu afinidad con cada carrera. Proyecto independiente, no oficial de la UNC.",
   // Nombre versionado: las redes guardan la imagen en caché por URL, así que un cambio de diseño lleva nombre nuevo
-  image = "/og-v3.png",
+  image = "/og-v4.png",
+  color = "#b9caf3",
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -52,12 +56,12 @@ const jsonLd = {
       operatingSystem: "Android, iOS",
       inLanguage: "es-PE",
       description:
-        "App de preparación para el examen de admisión a la UNC. Mide tu afinidad por cada carrera mientras practicas y te dice qué estudiar cada día.",
+        "App de preparación para el examen de admisión a la UNC. Mide tu afinidad por cada carrera mientras practicas y te trae de vuelta las preguntas que fallaste.",
       publisher: { "@id": `${siteUrl}/#organization` },
       // Fichas oficiales en las tiendas (ya publicada en iOS y Android)
       sameAs: [
-        "https://play.google.com/store/apps/details?id=com.academia.unc",
-        "https://apps.apple.com/pe/app/academia-unc/id6783406120",
+        PLAY_URL,
+        APP_STORE_URL,
       ],
     },
   ],
@@ -71,12 +75,16 @@ const jsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
 
-    <!-- Marca <html class="js"> solo si las animaciones de entrada pueden correr.
-         Sin esto (sin JS, sin IntersectionObserver o con movimiento reducido) todo el contenido queda visible. -->
+    <!-- Antes de pintar: marca que hay JavaScript (sin la marca todo se lee igual, quieto) y reconoce el celular,
+         para mostrar solo el botón de su tienda. iPadOS se presenta como Mac; se distingue por la pantalla táctil. -->
     <script is:inline>
-      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.classList.add('js');
-      }
+      (function () {
+        var h = document.documentElement, u = navigator.userAgent;
+        if ('IntersectionObserver' in window) h.classList.add('js');
+        var ios = /iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (ios) h.setAttribute('data-tienda', 'ios');
+        else if (/Android/i.test(u)) h.setAttribute('data-tienda', 'android');
+      })();
     </script>
 
     <title>{title}</title>
@@ -84,10 +92,10 @@ const jsonLd = {
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/academia-favicon.svg" />
 
-    <!-- Tipografías propias (public/fonts): sin hojas de estilo ni orígenes externos que bloqueen el render -->
-    <link rel="preload" href="/fonts/bitter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Letra propia (public/fonts): sin hojas de estilo ni orígenes externos que bloqueen el render -->
+    <link rel="preload" href="/fonts/gabarito-latin-var.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/public-sans-latin-var.woff2" as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#F7F6F3" />
+    <meta name="theme-color" content={color} />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -115,7 +123,18 @@ const jsonLd = {
     <!-- Datos estructurados -->
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
-  <body>
+  <body style={`background-color:${color}`}>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
     <slot />
+    <!-- "Descargar" de la barra: en el celular abre su tienda; en computadora baja a los dos botones -->
+    <script is:inline define:vars={{ tiendas: { ios: APP_STORE_URL, android: PLAY_URL } }}>
+      (function () {
+        var url = tiendas[document.documentElement.getAttribute('data-tienda')];
+        if (url) document.querySelectorAll('.mini').forEach(function (a) { a.href = url; });
+      })();
+    </script>
+    <script>
+      import "../scripts/barra";
+    </script>
   </body>
 </html>

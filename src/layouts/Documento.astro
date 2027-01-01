@@ -1,0 +1,43 @@
+---
+// Plantilla de las páginas de texto (/docs/...). Las abren la app y las tiendas: sus direcciones no cambian.
+// Sirve para cualquier página interna nueva que sea para leer.
+import Layout from "./Layout.astro";
+import Cabecera from "../components/Cabecera.astro";
+import Pie from "../components/Pie.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Título visible de la página */
+  h1: string;
+  /** Color de la portada: uno de los cinco de los módulos (global.css) */
+  color?: "A" | "B" | "C" | "D" | "E";
+}
+const { title, description, h1, color = "A" } = Astro.props;
+const barra = { A: "#b9caf3", B: "#fbc9c4", C: "#ffdc94", D: "#b7e6c4", E: "#a9eae0" }[color];
+---
+
+<Layout title={title} description={description} color={barra}>
+  <Cabecera />
+  <main id="contenido">
+    <div class="tapa" data-modulo={color}><h1 class="hoja">{h1}</h1></div>
+    <div class="hoja texto"><slot /></div>
+  </main>
+  <Pie />
+</Layout>
+
+<style is:global>
+  .hoja { max-width: 848px; margin: 0 auto; padding-inline: 24px; }
+  .tapa .hoja { padding-block: clamp(44px, 8vw, 96px) clamp(36px, 5vw, 64px); font-size: clamp(46px, 11vw, 96px); }
+  .texto { padding-block: 36px 88px; }
+  .texto h2 { font-size: clamp(26px, 3.4vw, 34px); line-height: 1.08; margin: 56px 0 14px; }
+  .texto p { margin-bottom: 14px; }
+  .texto ol, .texto ul { margin: 10px 0 14px; padding-left: 24px; }
+  .texto ol { list-style: decimal; }
+  .texto ul { list-style: disc; }
+  .texto li { margin-bottom: 8px; padding-left: 4px; }
+  .texto li::marker { color: var(--azul); font-weight: 800; }
+  .texto a { color: var(--azul); text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .updated, .note, .warn, .disclaimer { border-radius: 28px; padding: 20px 26px; margin: 24px 0; background: var(--celeste); }
+  .warn, .disclaimer { background: var(--crema); color: var(--ambar-t); }
+</style>

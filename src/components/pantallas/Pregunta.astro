@@ -1,0 +1,15 @@
+---
+// Una pregunta de muestra que se responde aquí mismo (promo/web/pregunta.png).
+const opciones = ["20", "25", "30", "35", "40"];
+const CORRECTA = "30";
+---
+
+<div class="pant pregunta">
+  <p class="arriba"><span>Pregunta de ejemplo</span><span>1/10</span></p>
+  <p class="tema">Razonamiento Matemático</p>
+  <p class="q">¿Cuánto es el 15&nbsp;% de 200?</p>
+  {opciones.map((o, i) => (
+    <button class="op" type="button" data-si={o === CORRECTA ? "" : undefined}><b>{"ABCDE"[i]}</b>{o}</button>
+  ))}
+  <button class="otra" type="button" hidden>Responder otra vez</button>
+</div>

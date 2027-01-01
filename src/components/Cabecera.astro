@@ -1,0 +1,24 @@
+---
+// Cabecera de todas las páginas. Una página nueva entra al menú con una línea aquí.
+interface Props {
+  fija?: boolean;
+  /** A dónde baja "Descargar" en computadora; en celular siempre abre la tienda (Layout.astro) */
+  descargar?: string;
+}
+const { fija = false, descargar = "/#descargar" } = Astro.props;
+const menu = [
+  ["Cómo funciona", "/#practica"],
+  ["Tu examen", "/#examen"],
+  ["Carreras", "/#carreras"],
+  ["Admisión UNC", "/admision-unc/"],
+];
+const aqui = Astro.url.pathname;
+---
+
+<header class:list={["cab", { fija }]}>
+  <a class="marca" href="/"><img src="/academia-favicon.svg" alt="" width="34" height="34" />AcademIA</a>
+  <nav class="menu" aria-label="Principal">
+    {menu.map(([t, h]) => <a href={h} aria-current={h === aqui ? "page" : undefined}>{t}</a>)}
+  </nav>
+  <a class="mini" href={descargar}>Descargar</a>
+</header>

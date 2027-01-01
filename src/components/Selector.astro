@@ -1,0 +1,46 @@
+---
+// El panel para elegir carrera: primero el área, después la carrera; o se escribe el nombre.
+// En celular sube desde abajo; en computadora es una ventana. Lo abre y lo filtra src/scripts/portada.ts.
+import carreras from "../data/carreras.json";
+interface Props { elegida: string }
+const { elegida } = Astro.props;
+// Enfermería, Obstetricia y Biología son del módulo E, pero quien las busca piensa en salud: van junto a Medicina
+const grupos = [
+  { m: "A", nombre: "Ingenierías y Económicas", de: "A" },
+  { m: "B", nombre: "Salud y Biológicas", de: "BE" },
+  { m: "C", nombre: "Sociales y Educación", de: "C" },
+  { m: "D", nombre: "Agrarias", de: "D" },
+];
+const grupo = (modulo: string) => grupos.findIndex((g) => g.de.includes(modulo));
+const abierto = grupo(carreras.find((c) => c.nombre === elegida)!.modulo);
+---
+
+<dialog class="elegir" closedby="any" aria-labelledby="elegir-t">
+  <div class="el-alto">
+    <h2 id="elegir-t" tabindex="-1">¿Qué quieres estudiar?</h2>
+    <button class="cerrar" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+  </div>
+  <label class="busca">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg>
+    <span class="sr">Busca tu carrera</span>
+    <input type="search" placeholder="Busca tu carrera" autocomplete="off" spellcheck="false" enterkeyhint="search" />
+  </label>
+  <div class="el-cuerpo">
+    <div class="grupos" role="group" aria-label="Área">
+      {grupos.map((g, i) => (
+        <button type="button" data-modulo={g.m} data-g={i} aria-pressed={String(i === abierto)}>
+          <span>{g.nombre}</span><b>{carreras.filter((c) => g.de.includes(c.modulo)).length}</b>
+        </button>
+      ))}
+    </div>
+    <div class="lista" role="radiogroup" aria-label="Carrera">
+      {carreras.map((c) => (
+        <button class="car" type="button" role="radio" aria-checked={String(c.nombre === elegida)} hidden={grupo(c.modulo) !== abierto} data-g={grupo(c.modulo)} data-modulo={c.modulo} data-atuendo={c.atuendo}>
+          <i><svg viewBox="0 0 48 48" aria-hidden="true" set:html={c.dibujo} /></i>
+          <span>{c.nombre}</span>
+        </button>
+      ))}
+      <p class="nada" role="status" hidden>No está entre las 28 carreras de la UNC. Prueba con otra palabra.</p>
+    </div>
+  </div>
+</dialog>

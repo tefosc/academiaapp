@@ -1,0 +1,26 @@
+---
+// Pie de todas las páginas. Una página nueva entra con una línea en su columna.
+const columnas = [
+  ["La app", [["Cómo funciona", "/#practica"], ["Tu examen", "/#examen"], ["Carreras", "/#carreras"], ["Descargar", "/#descargar"]]],
+  ["Examen UNC", [["Guía de admisión", "/admision-unc/"]]],
+  ["Legal", [["Términos de uso", "/docs/terms-of-use/"], ["Política de privacidad", "/docs/privacy-policy/"], ["Eliminar cuenta", "/docs/delete-account/"]]],
+] as [string, [string, string][]][];
+---
+
+<footer class="pie">
+  <div class="quien">
+    <p class="logo">AcademIA</p>
+    <p>AcademIA es un proyecto independiente. No es una app oficial de la Universidad Nacional de Cajamarca ni está afiliada a ella.</p>
+    <a href="mailto:dev.academiaunc.app@gmail.com">dev.academiaunc.app@gmail.com</a>
+  </div>
+  {columnas.map(([t, l]) => (
+    <nav aria-label={t}>
+      <p>{t}</p>
+      <ul>{l.map(([n, h]) => <li><a href={h}>{n}</a></li>)}</ul>
+    </nav>
+  ))}
+  <p class="fin">
+    <span>Hecho en Cajamarca, Perú. © 2026 AcademIA</span>
+    <small>Apple y el logotipo de Apple son marcas de Apple Inc., registradas en EE. UU. y otros países. App Store es una marca de servicio de Apple Inc. Google Play y el logotipo de Google Play son marcas de Google LLC.</small>
+  </p>
+</footer>

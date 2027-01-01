@@ -1,88 +1,129 @@
-/* Tipografías variables, subconjunto latin (cubre español). Licencia SIL OFL, ver public/fonts/LICENSE.txt */
+/* Gabarito (títulos y botones) y Public Sans (textos), variables. Subconjunto para español. Licencia SIL OFL, ver public/fonts/LICENSE.txt */
 @font-face {
-  font-family: "Bitter";
-  src: url("/fonts/bitter-latin-var.woff2") format("woff2");
-  font-weight: 500 700;
+  font-family: "Gabarito";
+  src: url("/fonts/gabarito-latin-var.woff2") format("woff2");
+  font-weight: 400 900;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Public Sans";
   src: url("/fonts/public-sans-latin-var.woff2") format("woff2");
-  font-weight: 400 700;
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Paleta de marca (CLAUDE.md). Todos los colores de la landing salen de aquí. */
+/* Colores de la app (MiAppTesis, src/theme/colors.js). Planos: nada de degradados ni sombras. */
 :root {
   color-scheme: light;
-  --paper: #F7F6F3;
-  --paper-2: #FFFFFF;
-  --ink: #15181F;
-  --muted: #5F6673;
-  --line: rgba(21, 24, 31, .12);
-  --navy: #1B3D6E;
-  --navy-deep: #0F2748;
-  --navy-tint: #E4EAFB;
-  --gold: #F5A623;
-  --gold-ink: #8A5600;
-  --teal: #15A98C;
-  --teal-ink: #0E7A65;
-  --coral: #C8553D;
-  --on-dark: #F7F6F3;
-  --on-dark-muted: rgba(247, 246, 243, .74);
-  --f-display: 'Bitter', Georgia, 'Times New Roman', serif;
-  --f-body: 'Public Sans', -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --ease: cubic-bezier(.22, 1, .36, 1);
+  --azul: #1e3a8a;
+  --azul-2: #4a69bd;
+  --hondo: #274495;
+  --papel: #fafaf7;
+  --ambar: #f59e0b;
+  --ambar-p: #dc8c06;
+  --ambar-t: #3a2a05;
+  --celeste: #dbe5f9;
+  --menta: #d5f0ea;
+  --crema: #fdecc8;
+  --ok: #2dd4bf;
+  --mal: #f87171;
+  --tinta: #0b1220;
+  --gris: #475569;
+  --margen: max(clamp(20px, 5vw, 80px), 50% - 640px); /* la página llega a 1440px con sus márgenes: 1280 de contenido. El color de fondo sigue hasta los bordes */
+  --sale: cubic-bezier(.2, .8, .2, 1);
+  --rebota: cubic-bezier(.3, 1.5, .5, 1);
+  --barra: #fafaf7; /* color de la barra de estado en cada sección; siempre termina en un #rrggbb */
+  --titulo: "Gabarito", "Arial Rounded MT Bold", -apple-system, "Segoe UI", sans-serif;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+/* Un color por módulo, en toda la web: --m es el fondo y --f la forma que va encima */
+:root, [data-modulo="A"] { --m: #b9caf3; --f: #8fa9ea; }
+[data-modulo="B"] { --m: #fbc9c4; --f: #f5a19b; }
+[data-modulo="C"] { --m: #ffdc94; --f: #fbb73c; }
+[data-modulo="D"] { --m: #b7e6c4; --f: #82cf9b; }
+[data-modulo="E"] { --m: #a9eae0; --f: #63d3c4; }
 
-html {
-  -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
-}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; font-family: "Public Sans", -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 18px; line-height: 1.5; color: var(--tinta); background: var(--papel); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+/* El fondo de <body> es el color de arriba de la pantalla (src/scripts/barra.ts); el de la página lo pone <main>.
+   Sigue 40px por debajo del pie, para que se vea detrás de sus esquinas redondeadas */
+main { margin-bottom: -40px; padding-bottom: 40px; background: var(--papel); }
+h1, h2, h3, h4 { font-family: var(--titulo); font-weight: 800; letter-spacing: -.02em; line-height: 1; color: var(--azul); text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+button, select { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+svg, img, video { display: block; max-width: 100%; }
+::selection { background: var(--ambar); color: var(--ambar-t); }
+:focus-visible { outline: 4px solid var(--azul); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.saltar { position: fixed; left: 16px; top: -90px; z-index: 99; background: #fff; color: var(--azul); padding: 14px 20px; border-radius: 16px; font-weight: 700; }
+.saltar:focus { top: 12px; }
 
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--f-body);
-  font-size: 16px;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  overflow-x: hidden;
-}
+/* Cabecera: piezas sueltas sobre el color de la página */
+.cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px var(--margen); font-family: var(--titulo); font-weight: 700; }
+.marca { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px 0 8px; border-radius: 24px; background: #fff; color: var(--azul); font-weight: 800; font-size: 21px; letter-spacing: -.01em; text-decoration: none; view-transition-name: marca; }
+.marca img { width: 34px; height: 34px; border-radius: 12px; }
+.menu { display: flex; background: #fff; border-radius: 24px; padding: 0 8px; }
+.menu a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; color: var(--azul); font-size: 17px; text-decoration: none; }
+.menu a:hover, .menu a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.mini { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 24px; background: var(--azul); color: #fff; font-size: 17px; text-decoration: none; transition: background .15s; }
+.mini:hover, .mini:active { background: var(--tinta); }
+@media (max-width: 899px) { .menu { display: none; } }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+/* Descargar: los sellos de las tiendas, los dos del mismo alto (--s) y separados un cuarto de ese alto.
+   En celular queda solo su tienda (data-tienda lo pone Layout.astro); en computadora, las dos */
+.bajar { --s: 56px; display: flex; flex-wrap: wrap; gap: calc(var(--s) * .25); }
+.bajar a { display: block; height: var(--s); border-radius: calc(var(--s) * .16); }
+.bajar img { width: auto; height: var(--s); max-width: none; }
+.bajar [data-t="android"] img { height: calc(var(--s) * 250 / 192); margin-top: calc(var(--s) * -29 / 192); } /* el archivo de Google trae aire arriba y abajo */
+[data-tienda] .bajar { --s: 64px; }
+[data-tienda="ios"] .bajar [data-t="android"],
+[data-tienda="android"] .bajar [data-t="ios"] { display: none; }
 
-img,
-svg {
-  display: block;
-  max-width: 100%;
-}
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 64px; padding: 0 24px; border-radius: 20px; background: var(--azul); color: #fff; font: 700 22px/1.05 var(--titulo); text-decoration: none; transition: transform .18s var(--sale), background .15s; }
+.btn:hover { background: var(--tinta); }
+.btn:active { transform: scale(.96); }
 
-button {
-  font-family: inherit;
-  cursor: pointer;
-}
+/* Portada de una página interna: el color del módulo que le pongas (data-modulo). La cabecera va antes de <main> y queda encima */
+.cab:not(.fija) { position: absolute; inset: 0 0 auto; z-index: 2; }
+.tapa { --barra: var(--m); padding-top: 80px; background: var(--m); border-radius: 0 0 40px 40px; }
+.tapa h1 { font-weight: 900; font-size: clamp(46px, 12.5vw, 60px); line-height: .96; letter-spacing: -.03em; }
+@media (min-width: 900px) { .tapa { border-radius: 0 0 56px 56px; } .tapa h1 { font-size: clamp(56px, 6vw, 88px); } }
 
-::selection {
-  background: var(--gold);
-  color: var(--ink);
+/* El panda y su globo. En las páginas internas se pone con PandaDice.astro */
+.panda { width: 100%; height: auto; }
+.globo { position: absolute; left: 94%; bottom: 44%; width: max-content; max-width: 190px; padding: 9px 13px; border-radius: 18px; border-bottom-left-radius: 4px; background: #fff; color: var(--azul); font: 700 17px/1.15 var(--titulo); transform-origin: 0 100%; }
+.globo:empty { display: none; }
+.dice-panda { position: absolute; z-index: 1; width: 150px; pointer-events: none; }
+.izquierda .globo { left: auto; right: 94%; border-radius: 18px 18px 4px 18px; transform-origin: 100% 100%; }
+@media (min-width: 900px) { .dice-panda .globo { max-width: 240px; padding: 12px 17px; font-size: 21px; } }
+
+/* Pie */
+.pie { --barra: #1e3a8a; position: relative; display: grid; gap: 36px 24px; grid-template-columns: 1fr 1fr; padding: 52px var(--margen) 36px; border-radius: 40px 40px 0 0; background: var(--azul); color: #fff; font-size: 16px; }
+.pie .quien { grid-column: 1 / -1; display: grid; gap: 12px; max-width: 46ch; }
+.pie .logo { font: 800 30px/1 var(--titulo); }
+.pie nav p { font: 700 18px/1.2 var(--titulo); margin-bottom: 6px; color: #b9caf3; }
+.pie a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; overflow-wrap: anywhere; }
+.pie .quien a { text-decoration: underline; text-underline-offset: 4px; justify-self: start; }
+.pie a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pie :focus-visible { outline-color: var(--ambar); }
+.pie .fin { grid-column: 1 / -1; display: grid; gap: 6px; color: #dbe5f9; font-size: 15px; }
+.pie .fin small { font-size: 13px; line-height: 1.45; max-width: 88ch; }
+@media (min-width: 900px) { .pie { grid-template-columns: 2.2fr 1fr 1fr 1.2fr; padding-top: 72px; } .pie .quien { grid-column: auto; } }
+
+/* Entre páginas: fundido, y la marca queda en su sitio. Donde no hay soporte, el cambio es el de siempre */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
 }

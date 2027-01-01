@@ -1,7 +1,7 @@
-Tipografías alojadas en este sitio (subconjunto latin, fuentes variables):
+Tipografías alojadas en este sitio (variables, recortadas a los caracteres del español):
 
-- Bitter         © The Bitter Project Authors (https://github.com/solmatas/BitterPro)
+- Gabarito       © 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)
 - Public Sans    © The Public Sans Project Authors (https://github.com/uswds/public-sans)
 
-Ambas se distribuyen bajo la SIL Open Font License 1.1:
+Se distribuyen bajo la SIL Open Font License 1.1:
 https://openfontlicense.org

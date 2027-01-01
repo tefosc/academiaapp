@@ -1,0 +1,24 @@
+---
+// Resultado de un simulacro (promo/web/resultado-simulacro.png): 48 bien, 30 mal y 12 en blanco de 90.
+import Barra from "./Barra.astro";
+---
+
+<div class="pant resultado" role="img" aria-label="Resultado de un simulacro en la app, de ejemplo: 324 de 600 puntos, 48 bien, 30 mal y 12 en blanco">
+  <div class="s-azul">
+    <p class="s-tit">Simulacro 2025-II</p>
+    <svg class="s-anillo" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="27" pathLength="90" stroke="#4a62a8" />
+      <circle class="s-mal" cx="32" cy="32" r="27" pathLength="90" stroke="#f87171" />
+      <circle class="s-bien" cx="32" cy="32" r="27" pathLength="90" stroke="#2dd4bf" />
+    </svg>
+    <p class="s-num">324</p>
+    <p class="s-de">de 600 puntos</p>
+    <p class="s-mas">49 más que antes</p>
+    <p class="s-ley"><span><b style="color:#5eead4">48</b> bien</span><span><b style="color:#fca5a5">30</b> mal</span><span><b style="color:#b9caf3">12</b> en blanco</span></p>
+  </div>
+  <div class="s-cta"><p><b>Repasa tus 42</b>Falladas y en blanco</p><i><svg viewBox="0 0 24 24"><path fill="#fff" d="M8 5.5v13a1 1 0 0 0 1.5.8l10-6.5a1 1 0 0 0 0-1.6l-10-6.5A1 1 0 0 0 8 5.5z" /></svg></i></div>
+  <div class="s-mat"><p>Por materia</p><div>{[13, 7.9, 14.6, 10, 8.2].map((h, i) => <i style={`height:${h}cqw;--i:${i}`}></i>)}</div></div>
+  <div class="s-plan"><p>Tu plan</p><p><b>6 días</b>Mañana, Geometría</p></div>
+  <div class="s-tema"><p><b>Bajaste en 1 tema</b>Geometría</p><div>{[15.2, 10.1, 5].map((h, i) => <i style={`height:${h}cqw;--i:${i}`}></i>)}</div></div>
+  <Barra en={2} />
+</div>

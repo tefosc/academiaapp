@@ -1,0 +1,32 @@
+---
+// El panda con su globo, para cualquier página interna. Una línea:
+//   <PandaDice frase="Aún no hay fecha." gesto="saluda" clase="en-tarjeta" />
+// Va dentro de algo con position: relative y siempre apoyado en su borde (sentado, asomado…), nunca suelto. La página
+// le da ancho y lugar con su `clase`; el globo sale a su derecha, o a la izquierda con `izquierda`.
+// Le da vida src/scripts/pandas.ts: respira, parpadea, mira el puntero y hace su gesto la primera vez que se ve.
+// Para que diga otra cosa: nodo.dispatchEvent(new CustomEvent("dice", { detail: { frase, cara, gesto } }))
+import Panda from "./Panda.astro";
+import type { Cara, Gesto } from "../scripts/panda";
+
+interface Props {
+  frase?: string;
+  /** Lo que dice cuando la página ya responde (por ejemplo, una invitación a tocar algo) */
+  luego?: string;
+  cara?: Cara;
+  gesto?: Gesto;
+  atuendo?: string;
+  clase?: string;
+  izquierda?: boolean;
+}
+const { frase, luego, cara, gesto, atuendo, clase, izquierda } = Astro.props;
+---
+
+<div class:list={["dice-panda", clase, { izquierda }]} data-luego={luego} data-cara={cara} data-gesto={gesto} aria-hidden="true">
+  <Panda atuendo={atuendo} solo />
+  <p class="globo">{frase}</p>
+</div>
+
+<script>
+  import { empieza } from "../scripts/pandas";
+  requestAnimationFrame(() => setTimeout(empieza));
+</script>
