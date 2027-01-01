@@ -1,0 +1,57 @@
+---
+// Página de error. GitHub Pages la muestra en cualquier dirección que no existe (dist/404.html)
+import Layout from "../layouts/Layout.astro";
+import Cabecera from "../components/Cabecera.astro";
+import PandaDice from "../components/PandaDice.astro";
+import Pie from "../components/Pie.astro";
+
+const opciones = [
+  ["A la portada", "/"],
+  ["A las fechas del examen", "/admision-unc/"],
+  ["A elegir mi carrera", "/#carreras"],
+  ["A descargar la app", "/#descargar"],
+];
+---
+
+<Layout title="Página no encontrada | AcademIA" description="Esta página no existe o cambió de dirección." color="#ffdc94" oculta>
+  <Cabecera />
+  <main id="contenido">
+    <section class="tapa" data-modulo="C">
+      <div class="examen">
+        <div class="pregunta">
+          <PandaDice frase="Esta no vino en el examen." cara="duda" clase="en-pregunta" izquierda />
+          <p class="num">Pregunta 404</p>
+          <h1>¿Dónde está esta página?</h1>
+          <p class="pista">El enlace está mal escrito o la página ya no existe. Marca a dónde quieres ir.</p>
+          <ul>
+            {opciones.map(([texto, url], i) => <li><a href={url}><b aria-hidden="true">{"ABCD"[i]}</b>{texto}</a></li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Pie />
+</Layout>
+
+<style>
+.tapa { padding-bottom: clamp(40px, 7vw, 88px); }
+.examen { max-width: 960px; margin-inline: auto; padding: 150px 20px 0; }
+.pregunta :global(.en-pregunta) { right: 28px; bottom: calc(100% - 8px); width: 132px; }
+.pregunta :global(.globo) { max-width: 145px; }
+.pregunta { position: relative; padding: 28px 18px 18px; border-radius: 40px; background: #fff; }
+.num { margin-inline: 8px; font: 700 20px/1.2 var(--titulo); color: #8a5a00; }
+.tapa h1 { margin: 10px 8px 0; }
+.pista { margin: 18px 8px 24px; max-width: 32em; }
+.pregunta ul { display: grid; gap: 10px; }
+.pregunta a { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 10px 20px 10px 12px; border-radius: 26px; background: #fff5df; color: var(--azul); font: 700 21px/1.15 var(--titulo); text-decoration: none; }
+/* La letra es la burbuja de la hoja de respuestas: se rellena al marcarla */
+.pregunta b { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 3px solid var(--azul); border-radius: 50%; font-weight: 800; transition: background .15s, color .15s; }
+.pregunta a:is(:hover, :active, :focus-visible) b { background: var(--azul); color: #fff; }
+@media (min-width: 900px) {
+  .examen { padding-top: 190px; }
+  .pregunta :global(.en-pregunta) { right: 72px; width: 168px; }
+  .pregunta :global(.globo) { max-width: 200px; }
+  .pregunta { padding: 44px 40px 40px; border-radius: 56px; }
+  .pregunta ul { grid-template-columns: 1fr 1fr; gap: 12px; }
+}
+</style>

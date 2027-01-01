@@ -27,7 +27,7 @@ Repo: https://github.com/tefosc/academiaapp
 - Que asegura o aumenta las probabilidades de ingresar. Se dice "afinidad", nunca "probabilidad de ingreso": es una guía para estudiar
 - Que funciona sin internet, o que usa un "banco oficial"
 - Cifras de usuarios, calificaciones, resultados o testimonios que el dueño no haya dado. Toda cifra de muestra se presenta como ejemplo
-- Fechas o vacantes que no salgan de https://admisionpregrado.unc.edu.pe
+- Fechas o vacantes que no salgan de https://admisionpregrado.unc.edu.pe o de la página de Facebook que enlaza la web de la UNC (facebook.com/unc.edu.pe; aceptada por el dueño el 31-dic-2026 para el cronograma 2027-I), siempre citando la fuente
 
 ## Stack
 
@@ -41,6 +41,7 @@ Repo: https://github.com/tefosc/academiaapp
 Las direcciones `/docs/...` las abren la app y las tiendas: no cambiarlas.
 
 - `/` → portada
+- `/404` → página de error, con forma de pregunta del examen. Va con `oculta` en `Layout` para que no salga en buscadores
 - `/admision-unc/` → guía del examen de admisión UNC (los datos de cada ciclo están al inicio del archivo y en `src/data/proceso.ts`; solo de fuentes oficiales)
 - `/docs/privacy-policy/`, `/docs/terms-of-use/`, `/docs/delete-account/` → legales, con la plantilla `src/layouts/Documento.astro`
 - `/docs/reset-password/` → restablecer contraseña (lógica JS con el hash de Supabase). Es un `.html` suelto a propósito: no depende de la plantilla. No está en el sitemap. El mínimo de caracteres (`MINIMO`) es el mismo de la app (`MIN_PASSWORD_LENGTH`, 8): si cambia allá, cambia aquí. La librería de Supabase viene de jsDelivr y, si no responde, de unpkg
@@ -71,6 +72,7 @@ Tiene que seguir cumpliendo: menos de 500 KB en la primera carga, todo legible s
 - El color de arriba llega hasta la barra de estado del celular (`src/scripts/barra.ts`). Safari la pinta con el fondo de `<body>`, así que ese fondo cambia con la sección; el de la página lo pone `<main>`. Una sección con color propio dice cuál es con `--barra` (siempre un `#rrggbb`), y si la página no empieza en celeste se pasa `color` a `Layout`. Nada fijo o pegajoso del ancho de la pantalla puede tocar los primeros 4 px: Safari le copia el color una vez y la barra de estado deja de cambiar (pasó con la cabecera)
 - La cabecera está siempre a la vista en todas las páginas, para que "Descargar" quede a mano: no se esconde al bajar. Al llegar por un enlace, el título cae debajo de ella (`--libre` en `global.css`): una sección nueva con `id` lleva su `scroll-margin-top`. Nada importante se queda quieto detrás, tampoco el panda
 - La cabecera es de vidrio, como en iOS, para que se distinga también sobre fondo blanco (`.cab > *` en `global.css`): deja pasar el color de atrás y se separa con un filo claro y una sombra suave. Es el mismo vidrio en todos los navegadores. En computadora con Chrome o Edge, `src/scripts/lente.ts` además dobla la imagen en el borde; Safari y Firefox no pueden, y en Safari ni se intenta porque puede fallar. El vidrio no se usa en otras partes
+- Su dirección se añade en `src/data/actualizado.js` con la fecha del último cambio de contenido: sale en el sitemap y en la guía ("Revisado el…")
 - `<Cabecera />` y `<Pie />` son de todas las páginas: se añade una línea en su lista
 - Para leer: `Documento.astro` con `title`, `description`, `h1` y `color` (A a E)
 - Con diseño propio: `Layout` + `Cabecera` + `<main>` que empieza con `.tapa` (el bloque de color del título) + `Pie`, como `admision-unc.astro`

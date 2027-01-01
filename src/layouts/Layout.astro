@@ -8,14 +8,17 @@ interface Props {
   image?: string;
   /** Color de arriba de la página: llega hasta la barra de estado del celular (src/scripts/barra.ts) */
   color?: string;
+  /** Página que no debe salir en buscadores (la de error): va sin dirección canónica */
+  oculta?: boolean;
 }
 
 const {
-  title = "AcademIA — Preparación examen de admisión UNC",
-  description = "AcademIA: preparación para el examen de admisión a la UNC (Cajamarca). Preguntas de exámenes pasados, plan de estudio y tu afinidad con cada carrera. Proyecto independiente, no oficial de la UNC.",
+  title = "Simulacros para el examen UNC Cajamarca | AcademIA",
+  description = "Practica gratis para el examen de admisión de la UNC: simulacros de 90 preguntas, tu módulo y tu carrera. App independiente para iPhone y Android.",
   // Nombre versionado: las redes guardan la imagen en caché por URL, así que un cambio de diseño lleva nombre nuevo
   image = "/og-v4.png",
   color = "#b9caf3",
+  oculta = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -58,6 +61,7 @@ const jsonLd = {
       description:
         "App de preparación para el examen de admisión a la UNC. Mide tu afinidad por cada carrera mientras practicas y te trae de vuelta las preguntas que fallaste.",
       publisher: { "@id": `${siteUrl}/#organization` },
+      offers: { "@type": "Offer", price: "0", priceCurrency: "PEN" },
       // Fichas oficiales en las tiendas (ya publicada en iOS y Android)
       sameAs: [
         PLAY_URL,
@@ -89,7 +93,7 @@ const jsonLd = {
 
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {oculta ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/academia-favicon.svg" />
 
     <!-- Letra propia (public/fonts): sin hojas de estilo ni orígenes externos que bloqueen el render -->

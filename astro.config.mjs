@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import actualizado from './src/data/actualizado.js';
 
 export default defineConfig({
   site: 'https://academiaquest.app',
@@ -16,6 +17,7 @@ export default defineConfig({
     sitemap({
       // Página funcional (flujo de recuperación de Supabase), no contenido indexable
       filter: (page) => !page.includes('/docs/reset-password'),
+      serialize: (item) => ({ ...item, lastmod: actualizado[new URL(item.url).pathname] }),
     }),
   ],
 });

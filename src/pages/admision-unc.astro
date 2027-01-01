@@ -5,28 +5,38 @@ import Cabecera from "../components/Cabecera.astro";
 import PandaDice from "../components/PandaDice.astro";
 import Pie from "../components/Pie.astro";
 import { areas, modulos } from "../data/modulos";
+import actualizado from "../data/actualizado.js";
 import { PROCESO, vacantes } from "../data/proceso";
 
 /* ── Datos del proceso: esto es lo que se actualiza en cada ciclo ──
-   Toda cifra sale de un documento oficial de la UNC (enlaces en `docs`). No poner fechas sin convocatoria publicada. */
-const REVISADO = { iso: "2026-12-24", texto: "24 de diciembre de 2026" };
-const PANDA_ESTADO = "Aún no hay fecha."; // lo que dice el panda sobre la tarjeta del proceso
+   Toda cifra sale de un documento o anuncio oficial de la UNC (enlaces en `docs`). No poner fechas sin publicación de la UNC.
+   PROCESO (src/data/proceso.ts) es el último con cuadro de vacantes; CICLO, el que viene. */
+const CICLO = "2027-I";
+const iso = actualizado["/admision-unc/"];
+const REVISADO = { iso, texto: new Intl.DateTimeFormat("es-PE", { dateStyle: "long", timeZone: "UTC" }).format(new Date(iso)) };
+const PANDA_ESTADO = "¡Ya hay fecha!"; // lo que dice el panda sobre la tarjeta del proceso
 
 // El portal de inscripción redirige siempre a la convocatoria vigente, así que este enlace no caduca
 const PORTAL_URL = "https://admisionpregrado.unc.edu.pe/";
 const CONVOCATORIA_URL = "https://www.unc.edu.pe/proceso-de-admision-2026-ii/";
+// Página de la UNC en Facebook, la que enlaza unc.edu.pe. Cuando su web publique la convocatoria 2027-I, enlazar esa y quitar el aviso de #fechas
+const ANUNCIO_URL =
+  "https://www.facebook.com/unc.edu.pe/posts/universidad-nacional-de-cajamarca-anuncia-cronograma-del-proceso-de-admisi%C3%B3n-202/1670925081503541/";
+const VACANTES_URL = "https://drive.google.com/file/d/1germTfrmLVxS98dvcNlMRFK9CwfliPOo/view";
+const REGLAMENTO_URL = "http://transparencia.unc.edu.pe/Documentos/ObtenerArchivo?codigo=0000001100";
 const CEPUNC_URL =
   "https://www.unc.edu.pe/2026/12/20/resultados-finales-cepunc-segundo-ciclo-regular-del-proceso-de-admision-2027-i-del-domingo-20-de-diciembre-del-2026/";
 
-// Cronograma y cronograma de pagos 2026-II. `hoja` es lo que muestra el calendario: día y mes en que empieza, y hasta cuándo.
-// `panda` resume el texto del paso, sin añadir nada
+// Cronograma 2027-I, del anuncio de la UNC (ANUNCIO_URL). Lo que viene del 2026-II lo dice ("La vez pasada…").
+// `hoja` es lo que muestra el calendario: día y mes en que empieza, y hasta cuándo. `panda` resume el texto del paso, sin añadir nada
 const pasos = [
-  { fecha: "1 jul al 25 ago", titulo: "Pago e inscripción", texto: "Primero se paga en Tesorería (Cajamarca y filiales) o en el Centro de Idiomas, con fechas por letra. Con el voucher se llena el formulario web y se suben los requisitos en PDF.", hoja: ["1", "julio", "hasta el 25 de agosto"], panda: "Primero se paga." },
-  { fecha: "29 ago", titulo: "Examen especial", texto: "Solo para traslados, titulados y graduados, en la sede central. Son 30 preguntas de razonamiento en una hora.", hoja: ["29", "agosto", ""], panda: "Este no es para todos." },
-  { fecha: "1 al 4 set", titulo: "Carné de postulante", texto: "Se imprime desde la web, en A4 y a color. Sin carné no entras al campus, y en el 2026-II hubo solo cuatro días para sacarlo.", hoja: ["1", "setiembre", "hasta el 4"], panda: "Sin carné no entras." },
-  { fecha: "6 set", titulo: "Examen general y resultados", texto: "En la sede central y en cada filial. La lista de aptos salió el mismo día.", hoja: ["6", "setiembre", ""], panda: "¡Este es el día!", clave: true },
-  { fecha: "8 al 11 set", titulo: "Entrega de expedientes", texto: "Presencial y personal, únicamente en Cajamarca, con los documentos que declaraste al inscribirte.", hoja: ["8", "setiembre", "hasta el 11"], panda: "Vas tú, en persona." },
-  { fecha: "17 set", titulo: "Lista de ingresantes", texto: "Quedar apto no es lo último: el ingreso se confirma aquí, después de revisar tu expediente.", hoja: ["17", "setiembre", ""], panda: "Recién aquí se confirma." },
+  { fecha: "1 feb al 6 abr", titulo: "Pago e inscripción", texto: "Se paga hasta el 31 de marzo y te inscribes en la web de la UNC. Del 1 al 6 de abril la inscripción es extemporánea, y no vale para la modalidad especial. La vez pasada se pagó en Tesorería o en el Centro de Idiomas.", hoja: ["1", "febrero", "hasta el 6 de abril"], panda: "Paga antes de abril." },
+  { fecha: "2 abr", titulo: "Examen especial", texto: "Solo para traslados, titulados y graduados, en la sede central. El carné se imprime un día antes, el 1 de abril. Son 30 preguntas de razonamiento en una hora.", hoja: ["2", "abril", ""], panda: "Este no es para todos." },
+  { fecha: "7 al 9 abr", titulo: "Carné de postulante", texto: "Para el examen general. Hay solo tres días para generarlo e imprimirlo. La vez pasada fue en A4 y a color, y sin carné no se entraba al campus.", hoja: ["7", "abril", "hasta el 9"], panda: "Solo tres días." },
+  { fecha: "11 abr", titulo: "Examen general", texto: "Cae domingo. Son 90 preguntas en tres horas, y cuántas te tocan de cada materia depende de tu carrera.", hoja: ["11", "abril", "domingo"], panda: "¡Este es el día!", clave: true },
+  { fecha: "12 abr", titulo: "Resultados", texto: "Sale la lista de aptos de la sede central y de las filiales, junto con las fechas para presentar expedientes.", hoja: ["12", "abril", "lunes"], panda: "Al día siguiente." },
+  { fecha: "13 al 16 abr", titulo: "Entrega de expedientes", texto: "Únicamente en la sede central de Cajamarca, también si postulaste en una filial. El 19 de abril hay atención extraordinaria, solo con justificación.", hoja: ["13", "abril", "hasta el 16"], panda: "Solo en Cajamarca." },
+  { fecha: "22 abr", titulo: "Lista de ingresantes", texto: "Quedar apto no es lo último: el ingreso se confirma aquí, después de revisar tu expediente.", hoja: ["22", "abril", ""], panda: "Recién aquí se confirma." },
 ];
 
 // Lo que vale cada respuesta (art. 38) y lo que dice el panda al tocarla. 60 preguntas de conocimientos por 6 son 360 puntos
@@ -45,16 +55,17 @@ const total = { ordinario: suma(1), cepunc: suma(2), todas: suma(3) };
 const otras = total.todas - total.ordinario - total.cepunc;
 
 const docs = [
-  { nombre: "Convocatoria y cronograma", nota: "Página del proceso 2026-II", url: CONVOCATORIA_URL },
-  { nombre: "Cuadro de vacantes", nota: "PDF, 2026-II", url: "https://drive.google.com/file/d/1germTfrmLVxS98dvcNlMRFK9CwfliPOo/view" },
-  { nombre: "Reglamento de admisión", nota: "PDF, enero de 2025", url: "http://transparencia.unc.edu.pe/Documentos/ObtenerArchivo?codigo=0000001100" },
+  { nombre: "Cronograma 2027-I", nota: "Anuncio de la UNC en Facebook", url: ANUNCIO_URL },
+  { nombre: "Convocatoria anterior", nota: "Página del proceso 2026-II", url: CONVOCATORIA_URL },
+  { nombre: "Cuadro de vacantes", nota: "PDF, 2026-II", url: VACANTES_URL },
+  { nombre: "Reglamento de admisión", nota: "PDF, enero de 2025", url: REGLAMENTO_URL },
   { nombre: "Balotario de temas", nota: "PDF", url: "http://transparencia.unc.edu.pe/Documentos/ObtenerArchivo?codigo=0000000353" },
   { nombre: "Manual de inscripción", nota: "PDF", url: "https://drive.google.com/file/d/1J8w_Wg7aw1MohBuXAPcFp18y3pO-MaGb/view" },
 ];
 
 const title = "Examen de admisión UNC 2027-I: fechas, vacantes y módulos";
 const description =
-  "Guía del examen de admisión de la Universidad Nacional de Cajamarca: estado del proceso 2027-I, cronograma, vacantes por carrera y sede, puntaje y módulos.";
+  "El examen de admisión UNC 2027-I es el domingo 11 de abril. Cronograma e inscripción, vacantes por carrera y sede, puntaje por pregunta y módulos.";
 
 const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const siteUrl = Astro.site!.toString().replace(/\/$/, "");
@@ -93,7 +104,7 @@ const jsonLd = {
         <div>
           <p class="sitio">Universidad Nacional de Cajamarca</p>
           <h1>Examen de admisión UNC</h1>
-          <p class="lead">Fechas, vacantes por carrera y cómo se reparte el puntaje, reunidos de los documentos que publica la universidad.</p>
+          <p class="lead">Fechas, vacantes por carrera y cómo se reparte el puntaje, reunidos de lo que publica la universidad.</p>
           <nav class="saltos" aria-label="En esta página">
             <a href="#fechas">Fechas</a>
             <a href="#examen">El examen</a>
@@ -106,11 +117,11 @@ const jsonLd = {
         <div class="tarjeta">
           <PandaDice frase={PANDA_ESTADO} gesto="saluda" clase="en-tarjeta" izquierda />
           <aside class="estado" aria-labelledby="estado-t">
-            <h2 id="estado-t">Proceso 2027-I</h2>
+            <h2 id="estado-t">Proceso {CICLO}</h2>
             <dl>
               <div>
                 <dt>Examen general</dt>
-                <dd><strong>Sin fecha publicada.</strong> La web de la UNC todavía muestra la convocatoria 2026-II.</dd>
+                <dd><strong>Domingo 11 de abril.</strong> Te inscribes del 1 de febrero al 6 de abril. <a href={ANUNCIO_URL} target="_blank" rel="noopener">Ver el anuncio<span class="sr"> de la UNC (se abre en otra pestaña)</span></a></dd>
               </div>
               <div>
                 <dt>CEPUNC</dt>
@@ -127,10 +138,10 @@ const jsonLd = {
     <section class="sec" id="fechas">
       <div class="wrap">
         <div class="titular">
-          <h2>Cómo fue el último proceso</h2>
+          <h2>Cronograma de admisión {CICLO}</h2>
           <div>
-            <p>Son las fechas del 2026-II. Sirven para saber qué viene después de qué, no para calcular las del 2027-I.</p>
-            <p>El proceso anterior, 2026-I, tuvo inscripciones del 2 de febrero al 26 de marzo y examen el 5 de abril.</p>
+            <p>La UNC lo anunció el 30 de diciembre <a href={ANUNCIO_URL} target="_blank" rel="noopener">en su página de Facebook<span class="sr"> (se abre en otra pestaña)</span></a>. Su web todavía muestra el proceso anterior: antes de pagar, confirma las fechas ahí.</p>
+            <p>Los exámenes generales de 2026 fueron el domingo 5 de abril y el domingo 6 de setiembre.</p>
           </div>
         </div>
         <div class="agenda">
@@ -138,7 +149,7 @@ const jsonLd = {
         <div class="calendario" aria-hidden="true">
           <PandaDice frase={pasos[0].panda} clase="en-hoja" />
           <div class="hoja-cal">
-            <p class="cal-p">Proceso {PROCESO}</p>
+            <p class="cal-p">Proceso {CICLO}</p>
             <div class="cal-f"><p class="cal-d">{pasos[0].hoja[0]}</p><p class="cal-m">{pasos[0].hoja[1]}</p><p class="cal-h">{pasos[0].hoja[2]}</p></div>
           </div>
         </div>
@@ -193,7 +204,7 @@ const jsonLd = {
             </li>
           ))}
         </ul>
-        <p class="fuente">Fuente: <a href={docs[2].url} target="_blank" rel="noopener">reglamento de admisión<span class="sr"> (se abre en otra pestaña)</span></a> (Resolución 572-2025-UNC), artículos 32 a 38. Ciencias reúne Física, Química, Biología y Ecología; Sociales, Historia, Geografía, Economía, Filosofía y Psicología.</p>
+        <p class="fuente">Fuente: <a href={REGLAMENTO_URL} target="_blank" rel="noopener">reglamento de admisión<span class="sr"> (se abre en otra pestaña)</span></a> (Resolución 572-2025-UNC), artículos 32 a 38. Ciencias reúne Física, Química, Biología y Ecología; Sociales, Historia, Geografía, Economía, Filosofía y Psicología.</p>
       </div>
     </section>
 
@@ -207,7 +218,7 @@ const jsonLd = {
             <div><dt>CEPUNC, el centro preuniversitario</dt><dd>{total.cepunc}</dd></div>
             <div><dt>Otras modalidades: excelencia, traslados, titulados, deportistas, discapacidad, comunidades y víctimas del terrorismo</dt><dd>{otras}</dd></div>
           </dl>
-          <p class="fuente">Fuente: <a href={docs[1].url} target="_blank" rel="noopener">cuadro de vacantes de la UNC<span class="sr"> (se abre en otra pestaña)</span></a>, 16 de julio de 2026. El del 2027-I puede variar.</p>
+          <p class="fuente">Fuente: <a href={VACANTES_URL} target="_blank" rel="noopener">cuadro de vacantes de la UNC<span class="sr"> (se abre en otra pestaña)</span></a>, 16 de julio de 2026. El del 2027-I puede variar.</p>
         </div>
 
         <table class="tabla">
@@ -255,9 +266,13 @@ const jsonLd = {
           <div class="corto" aria-hidden="true"><PandaDice clase="en-cartel" /><p>Pregunta con confianza.</p></div>
         </div>
         <div class="faq">
-          <details name="pregunta" data-panda="Todavía sin fecha.">
+          <details name="pregunta" data-panda="Domingo 11 de abril.">
             <summary>¿Cuándo es el examen de admisión UNC 2027-I?</summary>
-            <p>La UNC no ha publicado la fecha del examen general al {REVISADO.texto}. Los dos exámenes generales de 2026 fueron el domingo 5 de abril y el domingo 6 de setiembre.</p>
+            <p>El domingo 11 de abril de 2027, según el cronograma que la UNC anunció el 30 de diciembre. La lista de aptos sale al día siguiente y la de ingresantes, el 22 de abril.</p>
+          </details>
+          <details name="pregunta" data-panda="Desde el 1 de febrero.">
+            <summary>¿Cuándo son las inscripciones para la UNC 2027-I?</summary>
+            <p>Del 1 de febrero al 6 de abril, en la web de la UNC. El pago va del 1 de febrero al 31 de marzo. Del 1 al 6 de abril solo quedan las inscripciones extemporáneas, que no valen para la modalidad especial.</p>
           </details>
           <details name="pregunta" data-panda="100 de 600, y no asegura la vacante.">
             <summary>¿Cuál es el puntaje mínimo para ingresar?</summary>
@@ -277,7 +292,7 @@ const jsonLd = {
           </details>
           <details name="pregunta" data-panda="Sí, el examen se toma también ahí.">
             <summary>¿Puedo postular desde una filial?</summary>
-            <p>Sí. El examen general se toma en Cajamarca y en cada filial. En el 2026-II, la entrega de expedientes de quienes quedaron aptos fue solo en Cajamarca.</p>
+            <p>Sí. El examen general se toma en Cajamarca y en cada filial. La entrega de expedientes de quienes quedan aptos, en cambio, es solo en Cajamarca.</p>
           </details>
         </div>
       </div>
