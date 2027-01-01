@@ -366,6 +366,7 @@ export function empieza() {
   const bloques = uno(".bloques");
   function asienta(v: string) {
     const suyas = muestra.vacantes[v];
+    uno<HTMLAnchorElement>(".al-corte").hash = "carrera=" + llano(v).replace(/[^a-z]+/g, "-"); // igual que llave() en data/puntajes.ts
     const { top, bottom } = bloques.getBoundingClientRect();
     const cerca = !quieto && top < innerHeight && bottom > 0; // lejos no se mide: obligaría a calcular todo el bloque
     const antes = cerca ? sedes.map((li) => li.getBoundingClientRect()) : [];

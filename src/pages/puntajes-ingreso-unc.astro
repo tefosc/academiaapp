@@ -1,0 +1,609 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Tiendas from "../components/Tiendas.astro";
+import Cabecera from "../components/Cabecera.astro";
+import PandaDice from "../components/PandaDice.astro";
+import Pie from "../components/Pie.astro";
+import actualizado from "../data/actualizado.js";
+import { modulos } from "../data/modulos";
+import { examenes, puntajes, ULTIMO, num, breve } from "../data/puntajes";
+
+/* Todo sale de src/data/puntajes.ts. Al salir un examen nuevo se actualizan los datos ahí y se revisan, aquí, los textos de
+   `mueve` y de "Cómo leer": hablan de abril y setiembre de 2026. Los números que llevan se calculan solos. */
+const PRIMERA = "medicina-humana"; // con la que sale la página
+const TOPE = 440; // puntaje que llena una columna: un poco más que el corte más alto
+const LARGO = 470; // puntaje del final de la barra de "mi puntaje"
+const MIO = 250; // con el que sale
+
+const largo = new Intl.DateTimeFormat("es-PE", { dateStyle: "long", timeZone: "UTC" });
+const fecha = (iso: string) => largo.format(new Date(iso));
+const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "set", "oct", "nov", "dic"];
+const mes = (iso: string) => MES[+iso.slice(5, 7) - 1];
+const nombreDe = (e: (typeof examenes)[number]) => e.id + (e.nota ? `, ${e.nota}` : "");
+const anios = [...new Set(examenes.map((e) => e.dia.slice(0, 4)))];
+
+const una = puntajes.find((p) => p.llave === PRIMERA)!;
+const dif = (v: number) => Math.round(Math.abs(v));
+const puntos = (v: number) => `${dif(v)} ${dif(v) === 1 ? "punto" : "puntos"}`;
+const cambio = (v: number) => (dif(v) === 0 ? "Casi igual." : `${v > 0 ? "Subió" : "Bajó"} ${puntos(v)}.`);
+
+// Una sola sede, para comparar carreras entre sí
+const central = puntajes.filter((p) => p.sede === "Cajamarca");
+const ultimo = (p: (typeof puntajes)[number]) => p.min[ULTIMO]!;
+const delta = (p: (typeof puntajes)[number], e = ULTIMO) => p.min[e]! - p.min[e - 1]!;
+const ordenadas = [...central].sort((a, b) => ultimo(a) - ultimo(b));
+const movidas = [...central].sort((a, b) => delta(a) - delta(b));
+const bajaron = central.filter((p) => delta(p) < 0).length;
+const subieron = central.filter((p) => delta(p, ULTIMO - 1) > 0).length;
+const alza = Math.max(...movidas.map((p) => delta(p)));
+const caida = -Math.min(...movidas.map((p) => delta(p)));
+const alcanza = ordenadas.filter((p) => ultimo(p) <= MIO).length;
+
+const sedes = [...new Set(puntajes.map((p) => p.sede))];
+const alReves = examenes.map((e, i) => ({ ...e, i })).reverse(); // en la tabla, lo último va primero: es lo que se ve en el celular
+const opciones = [...new Set(puntajes.map((p) => p.carrera))].sort((a, b) => a.localeCompare(b, "es"));
+const en = (carrera: string, sede: string) => num(ultimo(puntajes.find((p) => p.carrera === carrera && p.sede === sede)!));
+
+const datos = {
+  tope: TOPE,
+  examenes: examenes.map((e) => [nombreDe(e), fecha(e.dia)]),
+  filas: puntajes.map((p) => [p.llave, p.carrera, p.sede, p.modulo, p.atuendo, p.min, p.max, p.post, p.aptos]),
+};
+
+const iso = actualizado["/puntajes-ingreso-unc/"];
+const title = "Puntajes mínimos de ingreso UNC 2026 por carrera";
+const description = `Con qué puntaje se alcanzó vacante en cada carrera de la UNC, Cajamarca, de 2023 a 2026. En el ${examenes[ULTIMO].id}: Medicina ${en("Medicina Humana", "Cajamarca")}, Ingeniería Civil ${en("Ingeniería Civil", "Cajamarca")}, Derecho ${en("Derecho", "Cajamarca")}.`;
+const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const siteUrl = Astro.site!.toString().replace(/\/$/, "");
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": pageUrl,
+      url: pageUrl,
+      name: title,
+      description,
+      inLanguage: "es-PE",
+      dateModified: iso,
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      publisher: { "@id": `${siteUrl}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "AcademIA", item: `${siteUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Puntajes de ingreso UNC", item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<Layout title={title} description={description} color="#fbc9c4">
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  <script type="application/json" id="datos" is:inline set:html={JSON.stringify(datos)} />
+
+  <Cabecera descargar="#descargar" />
+  <main id="contenido">
+    <!-- La carrera elegida: cada columna es un examen y su altura, el puntaje. El panda se sienta en la que se toca -->
+    <section class="tapa" data-modulo={una.modulo}>
+      <div class="wrap top-grid">
+        <div class="quien-es">
+          <h1>Puntajes mínimos de ingreso UNC</h1>
+          <div class="elige">
+            <label for="carrera">Carrera</label>
+            <select id="carrera" name="carrera" autocomplete="off">
+              {opciones.map((c) => <option selected={c === una.carrera}>{c}</option>)}
+            </select>
+            <div class="sedes" role="group" aria-label="Sede"><button type="button" aria-pressed="true">{una.sede}</button></div>
+          </div>
+          <p class="fijo">{una.carrera}, sede {una.sede}</p>
+          <div class="dato" aria-live="polite">
+            <p class="corte">{num(ultimo(una))}</p>
+            <p class="que">El puntaje más bajo que alcanzó vacante en el examen <b class="cual">{nombreDe(examenes[ULTIMO])}</b>, sobre 600.</p>
+            <p class="mas">Postularon {una.post[ULTIMO]}, quedaron aptos {una.aptos[ULTIMO]} y el más alto sacó {num(una.max[ULTIMO]!)}.</p>
+          </div>
+        </div>
+
+        <div class="torre">
+          <ol class="torres" aria-label="Puntaje mínimo en cada examen">
+            {examenes.map((e, i) => (
+              <li style={`--h:${((una.min[i]! / TOPE) * 100).toFixed(2)}%`}>
+                <button type="button" aria-pressed={String(i === ULTIMO)}>
+                  <i></i>
+                  <span class="sr">{nombreDe(e)}, {fecha(e.dia)}: <span class="lee">{num(una.min[i]!)}</span></span>
+                  <span class="pone" aria-hidden="true"><b>{Math.round(una.min[i]!)}</b><small>{mes(e.dia)}</small></span>
+                </button>
+                {i === ULTIMO && <PandaDice frase={cambio(delta(una))} gesto="saluda" atuendo={una.atuendo} viste clase="en-torre" izquierda />}
+              </li>
+            ))}
+          </ol>
+          <p class="anios" aria-hidden="true">{anios.map((a) => <span>{a}</span>)}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="tu-puntaje">
+      <div class="wrap">
+        <div class="titular">
+          <h2>¿Para qué carreras alcanzaba tu puntaje?</h2>
+          <p>Mueve la barra hasta lo que sacaste en tu último simulacro. Es lo que pasó el {fecha(examenes[ULTIMO].dia)} en Cajamarca: en el próximo examen los cortes serán otros.</p>
+        </div>
+
+        <div class="medidor" style={`--p:${MIO / LARGO}`}>
+          <p class="cuenta"><label for="mio"><b class="mios">{MIO}</b> puntos</label> alcanzaban para <b class="cuantas">{alcanza}</b> de {ordenadas.length} carreras</p>
+          <div class="riel">
+            <PandaDice cara="atento" clase="en-riel" />
+            <input id="mio" type="range" min="0" max={LARGO} step="1" value={MIO} autocomplete="off" aria-valuetext={`${MIO} puntos: alcanzaban para ${alcanza} de ${ordenadas.length} carreras`} />
+          </div>
+          <ol class="filas">
+            {ordenadas.map((p) => (
+              <li data-modulo={p.modulo} data-llave={p.llave} data-v={ultimo(p)} class:list={{ si: ultimo(p) <= MIO, es: p === una }} style={`--w:${((ultimo(p) / LARGO) * 100).toFixed(2)}%`}>
+                <i></i>
+                <span class="lar">{p.carrera}</span><span class="cor">{breve(p.carrera)}</span><b>{num(ultimo(p))}</b>
+              </li>
+            ))}
+          </ol>
+          <ul class="leyenda">
+            {modulos.map((m) => <li data-modulo={m.letra}><i></i>Módulo {m.letra}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec alt" id="cambios">
+      <div class="wrap">
+        <div class="titular">
+          <h2>En setiembre el corte bajó en {bajaron} de {central.length} carreras</h2>
+          <p>Cinco meses antes, en abril de 2026, había subido en {subieron}. Depende de quiénes postulan, de las vacantes y de qué tan difícil sale la prueba. Mira varios exámenes, no solo el último.</p>
+        </div>
+        <!-- De la que más bajó a la que más subió. El panda se sienta en la que se toca -->
+        <div class="mueve" style={`--sube:${alza.toFixed(2)};--baja:${caida.toFixed(2)}`}>
+          <ol>
+            {movidas.map((p) => (
+              <li data-modulo={p.modulo} data-llave={p.llave} data-d={delta(p).toFixed(2)} class:list={[delta(p) < 0 ? "cae" : "sale", { es: p === una }]} style={`--d:${Math.abs(delta(p)).toFixed(2)}`}>
+                <i></i><span class="sr">{p.carrera}: {cambio(delta(p))}</span>
+                {p === una && <PandaDice clase="en-linea" />}
+              </li>
+            ))}
+          </ol>
+          <p class="lectura" aria-hidden="true"><span>{una.carrera}</span><b>{puntos(delta(una))} {delta(una) > 0 ? "más" : "menos"}</b></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="tabla">
+      <div class="wrap">
+        <div class="titular">
+          <h2 id="tabla-t">Todas las carreras, de 2023 a 2026</h2>
+          <p>Puntaje más bajo que alcanzó vacante en la lista ordinaria, sobre 600. Una raya quiere decir que no tenemos esa lista.</p>
+        </div>
+        <div class="rueda" tabindex="0" role="region" aria-labelledby="tabla-t">
+          <table class="tabla">
+            <thead>
+              <tr><th scope="col">Carrera</th>{alReves.map((e) => <th scope="col">{e.id}{e.nota && <small>{e.nota.replace(" examen", "")}</small>}</th>)}</tr>
+            </thead>
+            {sedes.map((s) => (
+              <tbody>
+                <tr class="sede"><th scope="rowgroup" colspan={examenes.length + 1}><span>{s}</span></th></tr>
+                {puntajes.filter((p) => p.sede === s).sort((a, b) => a.carrera.localeCompare(b.carrera, "es")).map((p) => (
+                  <tr data-modulo={p.modulo} data-llave={p.llave} class:list={{ es: p === una }}>
+                    <th scope="row"><span class="lar">{p.carrera}</span><span class="cor">{breve(p.carrera)}</span></th>
+                    {alReves.map((e) => <td>{p.min[e.i] === null ? <><span aria-hidden="true">–</span><span class="sr">Sin dato</span></> : num(p.min[e.i]!)}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec alt" id="como-leer">
+      <div class="wrap split">
+        <div class="split-head">
+          <h2>Cómo leer estos puntajes</h2>
+          <p>AcademIA es un proyecto independiente. Los resultados que valen son los que publica la UNC.</p>
+          <a class="btn" href="/admision-unc/">Ver la guía 2027-I</a>
+        </div>
+        <dl class="notas">
+          <div><dt>No es una nota mínima</dt><dd>Es hasta dónde llegó la lista: la última persona que alcanzó vacante por orden de mérito en la lista ordinaria. Lo único fijo es el mínimo del reglamento, 100 de 600.</dd></div>
+          <div><dt>En las filiales cambia mucho</dt><dd>En setiembre de 2026, Ingeniería Civil cerró en {en("Ingeniería Civil", "Cajamarca")} en Cajamarca y en {en("Ingeniería Civil", "Jaén")} en Jaén. Otras filiales cerraron apenas encima de 100.</dd></div>
+          <div><dt>Apto todavía no es ingresante</dt><dd>El ingreso se confirma después, cuando la UNC revisa tu expediente.</dd></div>
+          <div><dt>El CEPUNC va aparte</dt><dd>Tiene sus propias vacantes y su propia lista, con el promedio de dos exámenes. Aquí no está.</dd></div>
+          <div><dt>Por qué desde 2023</dt><dd>En 2021 y 2022 los puntos se contaban de otra forma, así que esos puntajes no se pueden comparar con los de ahora.</dd></div>
+          <div><dt>De dónde salen</dt><dd>De las listas de resultados por orden de mérito de la UNC. No guardamos nombres ni códigos. Si ves un error, <a href="mailto:dev.academiaunc.app@gmail.com">escríbenos</a>. Revisado el <time datetime={iso}>{fecha(iso)}</time>.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="cierre" id="descargar">
+      <div class="wrap cierre-in">
+        <div>
+          <h2>Tu simulacro también es sobre 600</h2>
+          <p>En AcademIA practicas con 90 preguntas y el mismo puntaje del examen: +8, +6 y −0,51. Al terminar ves en qué temas se te van los puntos. Gratis en iOS y Android.</p>
+        </div>
+        <Tiendas />
+        <PandaDice frase="¿Cuánto sacas hoy?" gesto="baila" clase="en-pie" izquierda />
+      </div>
+    </section>
+  </main>
+
+  <Pie />
+
+  <script>
+    type Fila = [llave: string, carrera: string, sede: string, modulo: string, ropa: string, min: (number | null)[], max: (number | null)[], post: (number | null)[], aptos: (number | null)[]];
+    const uno = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
+    const todos = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const FRENA = "cubic-bezier(.2,.8,.2,1)";
+    const dice = (n: Element, detail: object) => n.dispatchEvent(new CustomEvent("dice", { detail }));
+    const num = (v: number) => v.toFixed(2).replace(".", ",");
+    const puntos = (v: number) => { const n = Math.round(Math.abs(v)); return `${n} ${n === 1 ? "punto" : "puntos"}`; };
+
+    const { tope, examenes, filas } = JSON.parse(uno("#datos").textContent!) as { tope: number; examenes: [string, string][]; filas: Fila[] };
+    const tapa = uno(".tapa");
+    const campo = uno<HTMLSelectElement>("#carrera");
+    const sedes = uno(".sedes");
+    const torres = todos<HTMLLIElement>(".torres > li");
+    const panda = uno(".en-torre");
+    const sentado = uno(".en-linea");
+    let fila = filas.find((f) => f[1] === campo.value && f[2] === sedes.textContent)!;
+    let cual = torres.length - 1;
+
+    /** Cambia un texto corto con un difuminado breve */
+    const funde = (n: HTMLElement, v: string) => {
+      if (n.textContent === v) return;
+      n.textContent = v;
+      if (!quieto) n.animate([{ opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 340, easing: FRENA });
+    };
+    /** El panda pasa a otro asiento. `salto`: cuánto sube por el camino; con 0 va derecho, junto con la columna que crece */
+    const lleva = (p: HTMLElement, a: Element, salto: number, mueve = () => {}) => {
+      const de = p.getBoundingClientRect();
+      p.getAnimations().forEach((x) => x.cancel());
+      mueve();
+      if (p.parentElement !== a) a.append(p);
+      if (quieto) return;
+      const ya = p.getBoundingClientRect();
+      const x = de.left - ya.left;
+      const y = de.top - ya.top;
+      if (Math.abs(x) + Math.abs(y) < 1) return;
+      const medio = salto ? [{ transform: `translate(${x / 2}px,${Math.min(y, 0) - salto}px)`, easing: "cubic-bezier(.4,0,.7,.4)" }] : [];
+      p.animate([{ transform: `translate(${x}px,${y}px)`, easing: salto ? "cubic-bezier(.3,.6,.6,1)" : FRENA }, ...medio, { transform: "none" }], { duration: salto ? 460 : 600 });
+    };
+
+    /* ── La carrera elegida ── */
+    const cambio = () => {
+      const min = fila[5];
+      const antes = min.slice(0, cual).findLast((v) => v !== null);
+      const d = antes == null ? null : min[cual]! - antes;
+      return d === null ? { frase: "Empiezo por aquí.", cara: "atento" } : { frase: Math.round(Math.abs(d)) ? `${d > 0 ? "Subió" : "Bajó"} ${puntos(d)}.` : "Casi igual.", cara: d > 0 ? "curioso" : "feliz" };
+    };
+    const escribe = () => {
+      const [, , , , , min, max, post, aptos] = fila;
+      funde(uno(".corte"), num(min[cual]!));
+      funde(uno(".cual"), examenes[cual][0]);
+      funde(uno(".mas"), `Postularon ${post[cual]}, quedaron aptos ${aptos[cual]} y el más alto sacó ${num(max[cual]!)}.`);
+      torres.forEach((t, i) => uno("button", t).setAttribute("aria-pressed", String(i === cual)));
+      panda.classList.toggle("izquierda", cual > 3);
+    };
+
+    torres.forEach((t, i) => uno("button", t).addEventListener("click", () => {
+      if (i === cual) return dice(panda, { gesto: "salta" });
+      cual = i;
+      lleva(panda, t, 46);
+      escribe();
+      dice(panda, cambio());
+    }));
+
+    const botones = () => {
+      const suyas = filas.filter((f) => f[1] === fila[1]);
+      if (sedes.childElementCount === suyas.length && suyas.every((f, i) => sedes.children[i].textContent === f[2]))
+        return suyas.forEach((f, i) => sedes.children[i].setAttribute("aria-pressed", String(f === fila)));
+      sedes.replaceChildren(...suyas.map((f) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = f[2];
+        b.setAttribute("aria-pressed", String(f === fila));
+        return b;
+      }));
+    };
+    const elige = (f: Fila, guarda = true) => {
+      if (f === fila) return;
+      fila = f;
+      const [llave, , , modulo, ropa, min] = f;
+      if (guarda) history.replaceState(null, "", `#carrera=${llave}`);
+      if (min[cual] === null) cual = min.findLastIndex((v) => v !== null);
+      tapa.dataset.modulo = modulo;
+      dispatchEvent(new CustomEvent("barra", { detail: quieto ? 0 : 600 })); // la barra de estado del celular cambia con la portada
+      lleva(panda, torres[cual], 0, () => torres.forEach((t, i) => {
+        const v = min[i];
+        const b = uno<HTMLButtonElement>("button", t);
+        t.style.setProperty("--h", `${((v ?? 0) / tope) * 100}%`);
+        b.disabled = v === null;
+        uno(".lee", t).textContent = v === null ? "sin dato" : num(v);
+        uno("b", t).textContent = v === null ? "–" : String(Math.round(v));
+      }));
+      botones();
+      escribe();
+      dice(panda, { ...cambio(), ropa, gesto: "salta" });
+      // La misma carrera, marcada en el resto de la página
+      todos("[data-llave]").forEach((n) => n.classList.toggle("es", n.dataset.llave === llave));
+      const suya = movidas.find((m) => m.dataset.llave === llave);
+      if (suya) lee(suya);
+    };
+    sedes.addEventListener("click", (e) => {
+      const f = filas.find((x) => x[1] === fila[1] && x[2] === (e.target as Element).closest("button")?.textContent);
+      if (f) elige(f);
+    });
+    campo.addEventListener("change", () => elige(filas.find((f) => f[1] === campo.value && f[2] === fila[2]) ?? filas.find((f) => f[1] === campo.value)!));
+
+    /* ── Cuánto cambió cada una: se toca o se recorre con el dedo ── */
+    const lista = uno(".mueve ol");
+    const movidas = todos<HTMLLIElement>("li", lista);
+    let leida = sentado.parentElement!;
+    function lee(li: HTMLElement) {
+      if (li === leida) return;
+      const d = +li.dataset.d!;
+      leida = li;
+      movidas.forEach((m) => m.classList.toggle("va", m === li));
+      lleva(sentado, li, 22);
+      uno(".lectura span").textContent = uno(".sr", li).textContent!.split(": ").slice(0, -1).join(": ");
+      uno(".lectura b").textContent = `${puntos(d)} ${d > 0 ? "más" : "menos"}`;
+      dice(sentado, { cara: d > 0 ? "curioso" : "feliz" });
+    }
+    leida.classList.add("va");
+    const senala = (e: PointerEvent) => {
+      const r = lista.getBoundingClientRect();
+      lee(movidas[Math.min(movidas.length - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * movidas.length)))]);
+    };
+    lista.addEventListener("pointerdown", senala);
+    lista.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || e.pressure > 0) senala(e); });
+
+    /* ── Mi puntaje ── */
+    const medidor = uno(".medidor");
+    const mio = uno<HTMLInputElement>("#mio");
+    const enFila = todos<HTMLLIElement>(".filas > li");
+    let hasta = enFila.filter((n) => n.classList.contains("si")).length;
+    const mide = () => {
+      const v = +mio.value;
+      const n = enFila.filter((x) => +x.dataset.v! <= v).length;
+      medidor.style.setProperty("--p", String(v / +mio.max));
+      uno(".mios").textContent = String(v);
+      uno(".cuantas").textContent = String(n);
+      mio.setAttribute("aria-valuetext", `${v} puntos: alcanzaban para ${n} de ${enFila.length} carreras`);
+      if (n === hasta) return;
+      enFila.forEach((x, i) => x.classList.toggle("si", i < n));
+      if (n === 0 || n === enFila.length) dice(uno(".en-riel"), { cara: n ? "feliz" : "duda", gesto: n ? "salta" : undefined });
+      else if (hasta === 0 || hasta === enFila.length) dice(uno(".en-riel"), { cara: "atento" });
+      hasta = n;
+    };
+    mio.addEventListener("input", mide);
+    if (+mio.value !== +mio.defaultValue) mide(); // el navegador lo recuerda al volver atrás
+
+    /* ── Llega con su carrera: /puntajes-ingreso-unc/#carrera=derecho ── */
+    const llega = () => {
+      const f = filas.find((x) => `#carrera=${x[0]}` === location.hash);
+      if (!f || f === fila) return;
+      campo.value = f[1];
+      elige(f, false);
+    };
+    addEventListener("hashchange", llega);
+    requestAnimationFrame(() => setTimeout(llega)); // después de pandas.ts, para que el panda ya sepa vestirse
+  </script>
+</Layout>
+
+<style>
+.wrap { padding-inline: var(--margen); }
+main p a, main dd a { color: var(--azul); text-underline-offset: 3px; }
+.cor { display: none; }
+
+/* ── La carrera elegida ── */
+.tapa { overflow-x: clip; transition: background-color .6s var(--sale); }
+.top-grid { display: grid; gap: 20px; padding-block: 24px 22px; }
+.tapa h1 { font-size: clamp(44px, 12vw, 58px); }
+:global(html:not(.js)) .elige, :global(.js) .fijo { display: none; }
+.fijo { margin-top: 20px; font: 800 24px/1.1 var(--titulo); color: var(--azul); }
+.elige { display: grid; gap: 10px; margin-top: 22px; }
+.elige label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+select {
+  appearance: none; width: 100%; min-height: 64px; padding: 0 60px 0 24px; border: 0; border-radius: 32px; cursor: pointer; text-overflow: ellipsis;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M1 1h18L10 13z' fill='%231e3a8a' stroke='%231e3a8a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 24px center / 20px 14px;
+  color: var(--azul); font: 800 22px/1.15 var(--titulo); letter-spacing: -.01em;
+}
+/* Donde se puede, la lista también es de la casa; si no, sale la del teléfono o la computadora */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { display: flex; align-items: center; }
+  select::picker-icon { display: none; }
+  ::picker(select) { width: anchor-size(width); max-height: min(60svh, 480px); margin-top: 8px; padding: 10px; border: 0; border-radius: 32px; background: #fff; color: var(--azul); overscroll-behavior: contain; }
+  option { min-height: 48px; padding: 8px 18px; white-space: normal; border-radius: 22px; font: 600 18px/1.15 var(--titulo); cursor: pointer; }
+  option::checkmark { display: none; }
+  option:is(:hover, :focus-visible) { background: var(--celeste); outline: none; }
+  option:checked { background: var(--azul); color: #fff; font-weight: 800; }
+}
+.sedes { display: flex; flex-wrap: wrap; gap: 8px; }
+.sedes > :global(button) { min-height: 48px; padding: 0 20px; border-radius: 24px; background: var(--f); color: var(--azul); font: 700 17px/1 var(--titulo); transition: background-color .3s, color .3s; }
+.sedes > :global(button[aria-pressed="true"]) { background: var(--azul); color: #fff; }
+.dato { margin-top: 24px; color: var(--azul); }
+.corte { font: 900 clamp(100px, 32vw, 150px)/.74 var(--titulo); letter-spacing: -.055em; font-variant-numeric: tabular-nums; margin-left: -.04em; }
+.que { margin-top: 24px; max-width: 26em; font-size: 18px; line-height: 1.4; }
+.que b { white-space: nowrap; }
+.mas { margin-top: 8px; max-width: 30em; font-size: 16px; line-height: 1.45; }
+
+.torre { padding-top: 96px; }
+.torres { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; height: 244px; }
+.torres li { position: relative; }
+.torres li:nth-child(odd):not(:first-child) { margin-left: 3px; }
+.torres li:nth-child(even):not(:last-child) { margin-right: 3px; }
+.torres button { position: relative; display: block; width: 100%; height: 100%; overflow: clip; border-radius: 12px; color: var(--azul); cursor: pointer; }
+.torres button:disabled { cursor: default; }
+.torres i { position: absolute; inset: 0; border-radius: 12px; background: var(--f); transform: translateY(calc(100% - var(--h))); transition: transform .6s var(--sale), background-color .3s; }
+.torres button[aria-pressed="true"] { color: #fff; }
+.torres button[aria-pressed="true"] i { background: var(--azul); }
+.pone { position: absolute; inset: auto 0 9px; display: grid; gap: 3px; justify-items: center; font-family: var(--titulo); transition: color .3s; }
+.pone b { font-size: 17px; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.pone small { font-size: 13px; font-weight: 600; line-height: 1; }
+.anios { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 9px; text-align: center; font: 800 17px/1.2 var(--titulo); color: var(--azul); }
+.torres :global(.en-torre) { left: 50%; bottom: calc(var(--h) - 5px); width: 98px; margin-left: -49px; }
+.torres :global(.globo) { max-width: none; white-space: nowrap; }
+
+/* ── Secciones ── */
+.sec { --aire: clamp(72px, 7vw, 96px); padding-block: var(--aire); scroll-margin-top: calc(var(--libre) - var(--aire)); }
+.alt { margin-inline: 14px; border-radius: 40px; background: var(--celeste); --aire: clamp(48px, 7vw, 88px); }
+.alt .wrap { padding-inline: calc(var(--margen) - 6px); }
+.sec h2 { font-size: clamp(38px, 5vw, 72px); font-weight: 900; }
+.titular p { margin-top: 18px; max-width: 34em; }
+
+/* ── Mi puntaje: la barra es la regla de las filas de abajo, así que el botón y la raya siempre coinciden ── */
+.medidor { --boton: 40px; --raya: calc(var(--p) * 100%); margin-top: 36px; }
+.cuenta { font: 800 clamp(25px, 7vw, 30px)/1.1 var(--titulo); letter-spacing: -.02em; color: var(--azul); }
+.cuenta b { font-weight: 900; font-size: 1.9em; line-height: .9; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.riel { position: relative; margin-top: 104px; }
+.riel::before { content: ""; position: absolute; inset: 18px 0 auto; height: 20px; border-radius: 10px; background: linear-gradient(to right, var(--azul) var(--raya), #b9caf3 0); }
+.riel :global(.en-riel) { left: var(--raya); bottom: calc(100% - 17px); width: 90px; margin-left: -45px; }
+#mio { position: relative; appearance: none; display: block; width: calc(100% + var(--boton)); height: 56px; margin: 0 calc(var(--boton) / -2); background: none; cursor: pointer; touch-action: pan-y; }
+#mio::-webkit-slider-runnable-track { height: var(--boton); background: none; }
+#mio::-webkit-slider-thumb { appearance: none; width: var(--boton); height: var(--boton); border: 0; border-radius: 50%; background: var(--azul); }
+#mio::-moz-range-track { height: var(--boton); background: none; }
+#mio::-moz-range-thumb { width: var(--boton); height: var(--boton); border: 0; border-radius: 50%; background: var(--azul); }
+#mio:focus-visible { outline: none; }
+#mio:focus-visible::-webkit-slider-thumb { outline: 4px solid var(--azul); outline-offset: 3px; }
+#mio:focus-visible::-moz-range-thumb { outline: 4px solid var(--azul); outline-offset: 3px; }
+.filas { position: relative; display: grid; gap: 4px; margin-top: -6px; isolation: isolate; }
+.filas::before { content: ""; position: absolute; z-index: 1; left: calc(var(--raya) - 2px); top: -12px; bottom: 0; width: 4px; border-radius: 2px; background: #8fa9ea; } /* clara: pasa por detrás de los nombres largos */
+.filas li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 38px; padding: 4px 0 4px 14px; font: 600 16px/1.1 var(--titulo); color: var(--gris); }
+.filas i { position: absolute; z-index: 0; inset: 0 auto 0 0; width: var(--w); border-radius: 12px; background: #e9edf5; transition: background-color .25s; }
+.filas span, .filas b { position: relative; z-index: 2; transition: color .25s; }
+.filas b { font-weight: 700; font-variant-numeric: tabular-nums; padding: 3px 8px; border-radius: 10px; background: var(--papel); }
+.filas .si { color: var(--azul); }
+.filas .si i { background: var(--m); }
+.filas .si span { font-weight: 800; }
+.filas .es b { background: var(--azul); color: #fff; }
+:global(html:not(.js)) :is(.cuenta, .riel, .filas::before) { display: none; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 22px; font-size: 16px; font-weight: 600; }
+.leyenda li { display: flex; align-items: center; gap: 9px; }
+.leyenda i { width: 20px; height: 20px; border-radius: 50%; background: var(--m); }
+
+/* ── Cuánto cambió: las que bajaron cuelgan de la línea y las que subieron se paran encima ── */
+.mueve { --alto: 250px; --u: calc(var(--alto) / (var(--sube) + var(--baja))); position: relative; margin-top: 30px; padding-top: 92px; }
+.mueve ol { position: relative; display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); height: var(--alto); cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.mueve ol::before { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--sube) * var(--u) - 2px); height: 4px; border-radius: 2px; background: var(--azul); }
+.mueve li { position: relative; }
+.mueve i { position: absolute; inset-inline: 1.5px; height: max(5px, calc(var(--d) * var(--u))); background: var(--f); transition: background-color .2s; }
+.cae i { top: calc(var(--sube) * var(--u) + 4px); border-radius: 3px 3px 8px 8px; }
+.sale i { bottom: calc(var(--baja) * var(--u) + 4px); border-radius: 8px 8px 3px 3px; }
+.mueve .va i { background: var(--azul); }
+.mueve :global(.en-linea) { left: 50%; width: 86px; margin-left: -43px; bottom: calc(var(--baja) * var(--u) - 2px); }
+.mueve .sale :global(.en-linea) { bottom: calc((var(--baja) + var(--d)) * var(--u)); }
+.lectura { position: absolute; right: 0; bottom: 0; width: 62%; display: grid; gap: 4px; text-align: right; color: var(--azul); font-family: var(--titulo); pointer-events: none; }
+.lectura span { font-size: 19px; font-weight: 700; line-height: 1.1; text-wrap: balance; }
+.lectura b { font-size: clamp(32px, 9vw, 40px); font-weight: 900; line-height: 1; letter-spacing: -.03em; }
+
+/* ── Tabla ── */
+.rueda { position: relative; margin: 32px calc(var(--margen) * -1) 0; padding-inline: var(--margen); overflow-x: auto; overscroll-behavior-x: contain; }
+.rueda:focus-visible { outline-offset: -4px; }
+.tabla { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 16px; font-variant-numeric: tabular-nums; }
+.tabla :is(th, td) { padding: 10px 14px 10px 0; text-align: right; }
+.tabla td { min-width: 68px; }
+.tabla thead th { vertical-align: bottom; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--gris); white-space: nowrap; }
+.tabla thead small { display: block; font-size: 13px; font-weight: 500; }
+.tabla tr > th:first-child { position: sticky; left: 0; z-index: 1; width: 132px; min-width: 132px; padding: 10px 8px 10px 12px; text-align: left; font-weight: 500; line-height: 1.25; background: var(--papel); }
+.tabla tbody tr:nth-child(even) > * { background: #eaeffb; }
+.tabla tbody tr:not(.sede) > :first-child { border-radius: 14px 0 0 14px; }
+.tabla tbody tr > :last-child { border-radius: 0 14px 14px 0; }
+.tabla td:nth-child(2) { font-weight: 700; }
+.tabla .sede th:first-child { position: static; padding: 34px 0 10px; }
+.tabla tbody:first-of-type .sede th { padding-top: 8px; }
+.sede span { position: sticky; left: 12px; font: 800 28px/1.1 var(--titulo); color: var(--azul); }
+.tabla tbody tr.es > * { background: var(--m); }
+.es > th:first-child { font-weight: 700; }
+
+/* ── Cómo leer ── */
+#como-leer { background: #ffdc94; }
+.split { display: grid; gap: 36px; align-items: start; }
+.split-head > p { margin-top: 18px; max-width: 26em; }
+.split-head .btn { margin-top: 24px; }
+.notas { display: grid; gap: 26px 40px; }
+.notas dt { font: 800 24px/1.1 var(--titulo); color: var(--azul); }
+.notas dd { margin-top: 7px; max-width: 34em; font-size: 17px; text-wrap: pretty; }
+
+/* ── Cierre ── */
+.cierre { --barra: #b9caf3; position: relative; margin-bottom: -40px; padding-block: var(--aire) 40px; --aire: clamp(56px, 7vw, 96px); scroll-margin-top: calc(var(--libre) - var(--aire)); border-radius: 40px 40px 0 0; background: #b9caf3; }
+#como-leer + .cierre { margin-top: 14px; }
+.cierre-in { display: grid; gap: 30px; justify-items: start; }
+.cierre-in :global(.bajar) { width: 100%; }
+.cierre h2 { font-size: clamp(38px, 5.4vw, 84px); font-weight: 900; max-width: 12em; }
+.cierre p { margin-top: 18px; max-width: 34em; font-size: 19px; color: var(--azul); }
+.cierre :global(.en-pie) { position: relative; width: 190px; margin: 26px 0 -14px auto; }
+
+@media (max-width: 599px) {
+  .lar { display: none; }
+  .cor { display: inline; }
+}
+@media (max-width: 350px) {
+  .pone b { font-size: 15px; }
+  .filas li { font-size: 15px; padding-left: 10px; }
+}
+@media (hover: hover) {
+  .torres button:enabled:hover { color: #fff; }
+  .torres button:enabled:hover i { background: var(--azul-2); }
+  .torres button[aria-pressed="true"]:hover i { background: var(--azul); }
+}
+@media (min-width: 600px) {
+  .filas li { min-height: 42px; font-size: 18px; padding-left: 18px; }
+  .filas i { border-radius: 14px; }
+  .filas b { padding-inline: 12px; }
+  .mueve { --alto: 320px; }
+  .mueve i { inset-inline: 2px; }
+  .tabla tr > th:first-child { width: auto; min-width: 250px; padding-left: 20px; }
+  .tabla thead th { font-size: 16px; }
+  .tabla thead small { font-size: 14px; }
+  .sede span { left: 20px; }
+  .notas { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 900px) {
+  .top-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 76px); align-items: end; padding-block: 24px 40px; }
+  .tapa h1 { font-size: clamp(50px, 5.4vw, 78px); }
+  .elige { margin-top: 28px; }
+  select { font-size: 24px; }
+  .dato { margin-top: 40px; }
+  .corte { font-size: clamp(118px, 13.4vw, 194px); }
+  .que { margin-top: 34px; font-size: 20px; }
+  .mas { font-size: 18px; }
+  .torre { padding-top: 168px; }
+  .torres { height: clamp(330px, 32vw, 460px); gap: 8px; }
+  .torres li:nth-child(odd):not(:first-child) { margin-left: 5px; }
+  .torres li:nth-child(even):not(:last-child) { margin-right: 5px; }
+  .torres :is(button, i) { border-radius: 22px; }
+  .pone { bottom: 20px; gap: 6px; }
+  .pone b { font-size: clamp(22px, 2.1vw, 30px); }
+  .pone small { font-size: 17px; }
+  .anios { font-size: 22px; margin-top: 14px; }
+  .torres :global(.en-torre) { width: 168px; margin-left: -84px; bottom: calc(var(--h) - 9px); }
+  .alt { margin-inline: 20px; border-radius: 56px; }
+  .titular { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 88px); align-items: end; }
+  .titular p { margin: 0 0 8px; }
+  .medidor { margin-top: 48px; }
+  .cuenta { font-size: 40px; }
+  .riel { margin-top: 136px; }
+  .riel :global(.en-riel) { width: 124px; margin-left: -62px; }
+  .mueve { --alto: 400px; margin-top: 20px; padding-top: 130px; }
+  .mueve i { inset-inline: 4px; }
+  .cae i { border-radius: 5px 5px 16px 16px; }
+  .sale i { border-radius: 16px 16px 5px 5px; }
+  .mueve :global(.en-linea) { width: 126px; margin-left: -63px; }
+  .lectura { width: 44%; }
+  .lectura span { font-size: 28px; }
+  .lectura b { font-size: clamp(52px, 5.4vw, 78px); }
+  .split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 88px); }
+  .notas { gap: 40px 48px; }
+  .cierre { border-radius: 56px 56px 0 0; margin-bottom: -56px; padding-bottom: calc(96px + 56px); }
+  #como-leer + .cierre { margin-top: 20px; }
+  .cierre h2 { max-width: 9em; }
+  .cierre :global(.en-pie) { position: absolute; right: max(5vw, 50% - 600px); bottom: 38px; width: min(23vw, 290px); margin: 0; }
+}
+/* El número, donde termina su barra: recién aquí caben los nombres largos */
+@media (min-width: 1340px) { .filas b { position: absolute; left: calc(var(--w) + 6px); } }
+</style>

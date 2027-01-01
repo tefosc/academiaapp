@@ -14,6 +14,7 @@ import Pie from "../components/Pie.astro";
 import carreras from "../data/carreras.json";
 import { areas, modulos } from "../data/modulos";
 import { PROCESO, porSede } from "../data/proceso";
+import { llave } from "../data/puntajes";
 import "../styles/portada.css";
 import "../styles/telefono.css";
 import "../styles/selector.css";
@@ -175,7 +176,7 @@ const cuenta = ["Simulacros de 90 preguntas", "Práctica a tu medida", "Repaso d
       <!-- Las vacantes de la carrera elegida: el ancho de cada bloque es su número. Datos oficiales, src/data/proceso.ts -->
       <div class="bloque guia">
         <h2 aria-live="polite" aria-atomic="true"><span class="vcar">{CARRERA}</span> tuvo <b class="vtot">{sedes.reduce((t, x) => t + x[1], 0)}</b> vacantes.</h2>
-        <p>Fue en el último proceso, {PROCESO}, contando todas las modalidades. En la guía están las fechas, los puntajes y la fuente de cada dato.</p>
+        <p>Fue en el último proceso, {PROCESO}, contando todas las modalidades. Mira también <a class="al-corte" href={`/puntajes-ingreso-unc/#carrera=${llave(CARRERA)}`}>con qué puntaje se alcanzó vacante</a>.</p>
         <div class="ir">
           <a class="btn" href="/admision-unc/">Ver la guía de admisión</a>
           <button class="otra-car" type="button" aria-haspopup="dialog">Cambiar carrera</button>

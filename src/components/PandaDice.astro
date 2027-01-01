@@ -4,7 +4,8 @@
 // Va dentro de algo con position: relative y siempre apoyado en su borde (sentado, asomado…), nunca suelto. La página
 // le da ancho y lugar con su `clase`; el globo sale a su derecha, o a la izquierda con `izquierda`.
 // Le da vida src/scripts/pandas.ts: respira, parpadea, mira el puntero y hace su gesto la primera vez que se ve.
-// Para que diga otra cosa: nodo.dispatchEvent(new CustomEvent("dice", { detail: { frase, cara, gesto } }))
+// Para que diga otra cosa: nodo.dispatchEvent(new CustomEvent("dice", { detail: { frase, cara, gesto } })). Con `viste` lleva
+// toda la ropa y también cambia de atuendo: { ropa: "doctor" }
 import Panda from "./Panda.astro";
 import type { Cara, Gesto } from "../scripts/panda";
 
@@ -15,14 +16,15 @@ interface Props {
   cara?: Cara;
   gesto?: Gesto;
   atuendo?: string;
+  viste?: boolean;
   clase?: string;
   izquierda?: boolean;
 }
-const { frase, luego, cara, gesto, atuendo, clase, izquierda } = Astro.props;
+const { frase, luego, cara, gesto, atuendo, viste, clase, izquierda } = Astro.props;
 ---
 
 <div class:list={["dice-panda", clase, { izquierda }]} data-luego={luego} data-cara={cara} data-gesto={gesto} aria-hidden="true">
-  <Panda atuendo={atuendo} solo />
+  <Panda atuendo={atuendo} solo={!viste} />
   <p class="globo">{frase}</p>
 </div>
 

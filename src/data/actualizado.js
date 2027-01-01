@@ -3,6 +3,7 @@
 export default {
   "/": "2026-12-31",
   "/admision-unc/": "2026-12-31",
+  "/puntajes-ingreso-unc/": "2027-01-01",
   "/docs/privacy-policy/": "2026-12-27",
   "/docs/terms-of-use/": "2026-06-20",
 };

@@ -26,10 +26,11 @@ export function empieza() {
     if (n.dataset.cara) p.cara(n.dataset.cara as Cara);
     dice(n.dataset.luego);
     n.addEventListener("dice", (e) => {
-      const { frase, cara, gesto } = (e as CustomEvent<{ frase?: string; cara?: Cara; gesto?: Gesto }>).detail;
+      const { frase, cara, gesto, ropa } = (e as CustomEvent<{ frase?: string; cara?: Cara; gesto?: Gesto; ropa?: string }>).detail;
       dice(frase);
       if (cara) p.cara(cara);
       if (gesto) p.gesto(gesto);
+      if (ropa) p.vestir(ropa);
       despierta();
     });
   });

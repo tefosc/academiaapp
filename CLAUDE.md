@@ -43,6 +43,7 @@ Las direcciones `/docs/...` las abren la app y las tiendas: no cambiarlas.
 - `/` → portada
 - `/404` → página de error, con forma de pregunta del examen. Va con `oculta` en `Layout` para que no salga en buscadores
 - `/admision-unc/` → guía del examen de admisión UNC (los datos de cada ciclo están al inicio del archivo y en `src/data/proceso.ts`; solo de fuentes oficiales)
+- `/puntajes-ingreso-unc/` → puntaje mínimo de ingreso por carrera y sede, de 2023 en adelante. Los datos están en `src/data/puntajes.ts` y `puntajes.json`
 - `/docs/privacy-policy/`, `/docs/terms-of-use/`, `/docs/delete-account/` → legales, con la plantilla `src/layouts/Documento.astro`
 - `/docs/reset-password/` → restablecer contraseña (lógica JS con el hash de Supabase). Es un `.html` suelto a propósito: no depende de la plantilla. No está en el sitemap. El mínimo de caracteres (`MINIMO`) es el mismo de la app (`MIN_PASSWORD_LENGTH`, 8): si cambia allá, cambia aquí. La librería de Supabase viene de jsDelivr y, si no responde, de unpkg
 
@@ -66,6 +67,19 @@ Las direcciones `/docs/...` las abren la app y las tiendas: no cambiarlas.
 
 Tiene que seguir cumpliendo: menos de 500 KB en la primera carga, todo legible sin JavaScript y con movimiento reducido, y "Descargar" abre la tienda de cada celular (`data-tienda`, en `Layout.astro`).
 
+## Los puntajes de ingreso
+
+`src/pages/puntajes-ingreso-unc.astro`. Se elige una carrera y toda la página la sigue: las columnas (una por examen, la altura es el puntaje), la lista, los cambios y la tabla.
+
+- Salen de las listas de resultados de la UNC que guarda el dueño (`../Resultados de examenes UNC`, solo lectura). Aquí entran solo totales por carrera: nunca nombres, códigos ni DNI
+- Al salir un examen: una línea en `examenes`, un valor al final de cada lista de `puntajes.json`, la fecha en `actualizado.js`, y en la página los textos que nombran meses (los números se calculan solos). Las columnas, los años y las notas de `.anios` suponen dos exámenes por año
+- 2021 y 2022 no entran: esas listas cuentan los puntos de otra forma y no se pueden comparar
+- El corte es el de la "lista ordinaria", no el de la "modalidad ordinaria": en esa lista también entran, por puntaje, personas que postularon por otra modalidad. "Postularon" cuenta personas (`postulantes_unicos`), no filas
+- Se dice "alcanzó vacante" o "quedó apto" y siempre en pasado. Nunca "necesitas", "te alcanza" ni "probabilidad": el corte cambia en cada examen
+- Se enlaza una carrera con `/puntajes-ingreso-unc/#carrera=derecho` (`llave()` en `puntajes.ts`); la portada lleva a la elegida
+- La barra de "mi puntaje" es la regla de la lista de abajo: las dos usan `--p` y `LARGO`. El panda va dentro de la columna en la que se sienta (`lleva()` lo pasa a otra)
+- No está en el menú de arriba: un quinto enlace choca con el panda de la portada y no cabe a 900 px. Se llega desde la portada, la guía y el pie
+
 ## Página interna nueva
 
 - Ancho: la página llega a 1440 px contando los márgenes (1280 de contenido). Lo da `padding-inline: var(--margen)`; el color de fondo sí sigue hasta los bordes
@@ -76,7 +90,7 @@ Tiene que seguir cumpliendo: menos de 500 KB en la primera carga, todo legible s
 - `<Cabecera />` y `<Pie />` son de todas las páginas: se añade una línea en su lista
 - Para leer: `Documento.astro` con `title`, `description`, `h1` y `color` (A a E)
 - Con diseño propio: `Layout` + `Cabecera` + `<main>` que empieza con `.tapa` (el bloque de color del título) + `Pie`, como `admision-unc.astro`
-- El panda va en todas las páginas internas con diseño propio, donde ayude a entender algo (resume, avisa o responde a lo que se toca), y al final, sentado en el pie. No va en tablas ni en listas de datos. Se pone con `<PandaDice frase="…" gesto="saluda" clase="…" />` dentro de algo con `position: relative`, y la página le da ancho y lugar. Lo que dice sale de la propia página: no añade datos. Ejemplo completo: `admision-unc.astro` (tarjeta, calendario, puntajes, preguntas y cierre)
+- El panda va en todas las páginas internas con diseño propio, donde ayude a entender algo (resume, avisa o responde a lo que se toca), y al final, sentado en el pie. No va en tablas ni en listas de datos. Se pone con `<PandaDice frase="…" gesto="saluda" clase="…" />` (con `viste`, también cambia de ropa) dentro de algo con `position: relative`, y la página le da ancho y lugar. Lo que dice sale de la propia página: no añade datos. Ejemplo completo: `admision-unc.astro` (tarjeta, calendario, puntajes, preguntas y cierre)
 - Las preguntas frecuentes van de una en una (`.faq` en `admision-unc.astro`): al abrir una se cierra la otra, y la abierta se cierra al tocarla. Sin JavaScript lo hace `name="pregunta"`
 - Entre secciones, 96 px como máximo
 - Un color por módulo en toda la web: `data-modulo="A"` a `"E"` pone `--m` (fondo) y `--f` (forma)
