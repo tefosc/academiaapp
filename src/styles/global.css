@@ -74,9 +74,24 @@ svg, img, video { display: block; max-width: 100%; }
 .cab { position: fixed; inset: 16px 0 auto; z-index: 20; pointer-events: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 var(--margen); font-family: var(--titulo); font-weight: 700; }
 .marca { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px 0 8px; border-radius: 24px; color: var(--azul); font-weight: 800; font-size: 21px; letter-spacing: -.01em; text-decoration: none; view-transition-name: marca; }
 .marca img { width: 34px; height: 34px; border-radius: 12px; }
-.menu { display: flex; border-radius: 24px; padding: 0 8px; }
-.menu a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; color: var(--azul); font-size: 17px; white-space: nowrap; text-decoration: none; }
-.menu a:hover, .menu a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.menu { position: relative; display: flex; border-radius: 24px; padding: 0 4px; }
+.menu a { position: relative; display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; color: var(--azul); font-size: 17px; white-space: nowrap; text-decoration: none; }
+.menu::before, .menu a::before { content: ""; position: absolute; z-index: -1; inset: 4px 0; border-radius: 20px; }
+.menu a:hover::before { background: rgb(30 58 138 / .09); }
+.menu a:focus-visible { border-radius: 24px; outline-offset: -4px; }
+/* Dónde estás: una pastilla del color de la carrera que se desliza de un enlace a otro (Cabecera.astro pone .senalado y aria-current).
+   Donde no se puede anclar, cada enlace se pinta en su lugar */
+.menu::before { content: none; }
+.menu a[aria-current]::before { background: var(--m, var(--celeste)); transition: background-color .25s; }
+@supports (left: anchor(left)) {
+  .menu a.senalado { anchor-name: --senalado; }
+  .menu a[aria-current]::before { background: none; }
+  .menu::before { content: ""; position-anchor: --senalado; left: anchor(left); right: anchor(right); background: var(--m, var(--celeste)); opacity: 0; scale: .8; transition: left 0s, right 0s, opacity .25s, scale .35s var(--rebota), background-color .7s; }
+  .menu:has([aria-current])::before { opacity: 1; scale: 1; }
+  .menu[data-va="derecha"]::before { transition-duration: .5s, .3s, .25s, .35s, .7s; transition-timing-function: var(--sale); }
+  .menu[data-va="izquierda"]::before { transition-duration: .3s, .5s, .25s, .35s, .7s; transition-timing-function: var(--sale); }
+}
+@media (forced-colors: active) { .menu a[aria-current] { text-decoration: underline; } }
 .mini { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 24px; color: #fff; font-size: 17px; text-decoration: none; }
 .cab > * {
   pointer-events: auto;
@@ -96,7 +111,7 @@ svg, img, video { display: block; max-width: 100%; }
 }
 @media (max-width: 899px) { .menu { display: none; } }
 /* Más junto donde el panda de la portada queda al lado */
-@media (min-width: 900px) and (max-width: 1399px) { .menu { padding: 0 4px; } .menu a { padding: 0 12px; } }
+@media (min-width: 900px) and (max-width: 1399px) { .menu a { padding: 0 12px; } }
 @media print { .cab { position: absolute; } }
 /* Lo que se recorre con el teclado no queda debajo de la barra */
 a, button, input, summary { scroll-margin-block: 96px 16px; }

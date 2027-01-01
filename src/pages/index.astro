@@ -14,7 +14,7 @@ import Pie from "../components/Pie.astro";
 import carreras from "../data/carreras.json";
 import { areas, modulos } from "../data/modulos";
 import { PROCESO, porSede } from "../data/proceso";
-import { llave } from "../data/puntajes";
+import { llave, num, ultimo } from "../data/puntajes";
 import "../styles/portada.css";
 import "../styles/telefono.css";
 import "../styles/selector.css";
@@ -35,10 +35,12 @@ const test = [
   ["Trabajar al aire libre con la naturaleza", "D"],
 ];
 const sedes = porSede(CARRERA);
+const [corte, donde, cambio] = ultimo(CARRERA);
 const muestra = {
   nivel: EJEMPLO,
   areas: Object.fromEntries(modulos.map((m) => [m.letra, m.n])),
   vacantes: Object.fromEntries(carreras.map((c) => [c.nombre, porSede(c.nombre)])),
+  cortes: Object.fromEntries(carreras.map((c) => [c.nombre, ultimo(c.nombre)])),
 };
 // La cuenta: todo lo que trae la app
 const cuenta = ["Simulacros de 90 preguntas", "Práctica a tu medida", "Repaso de lo que fallas", "Test vocacional"];
@@ -51,7 +53,7 @@ const cuenta = ["Simulacros de 90 preguntas", "Práctica a tu medida", "Repaso d
          teléfonos se superponen y se quedan (sticky) mientras pasan los textos: se ve uno solo que cambia de pantalla -->
     <div class="viaje" data-paso="0">
       <section class="paso" data-paso="0">
-        <div class="dice" id="inicio">
+        <div class="dice" id="inicio" data-menu="">
           <h1>Quiero estudiar <button class="campo" type="button" aria-haspopup="dialog"><span class="cnom">{CARRERA}</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" /></svg></i></button> en la UNC.</h1>
           <p class="bajada">AcademIA te prepara para el examen de admisión con preguntas de exámenes pasados. Es gratis.</p>
           <Tiendas />
@@ -73,7 +75,7 @@ const cuenta = ["Simulacros de 90 preguntas", "Práctica a tu medida", "Repaso d
       </section>
 
       <section class="paso" data-paso="1">
-        <div class="dice" id="practica">
+        <div class="dice" id="practica" data-menu="/#practica">
           <h2>Empieza por lo que más te falta.</h2>
           <p>Cada burbuja es una materia, y la más grande es la que más te falta. La tocas y practicas 10 preguntas.</p>
         </div>
@@ -84,7 +86,7 @@ const cuenta = ["Simulacros de 90 preguntas", "Práctica a tu medida", "Repaso d
       </section>
 
       <section class="paso" data-paso="2">
-        <div class="dice" id="pregunta">
+        <div class="dice" id="pregunta" data-menu="/#practica">
           <h2>A ver, prueba una.</h2>
           <p>Responde aquí mismo, dentro del teléfono.</p>
         </div>
@@ -95,7 +97,7 @@ const cuenta = ["Simulacros de 90 preguntas", "Práctica a tu medida", "Repaso d
       </section>
 
       <section class="paso" data-paso="3">
-        <div class="dice" id="repaso">
+        <div class="dice" id="repaso" data-menu="/#practica">
           <h2>Lo que fallas, vuelve.</h2>
           <p>Regresa mañana. Si te sale, vuelve a los 3, 7 y 16 días, para que no se te olvide.</p>
         </div>
@@ -106,7 +108,7 @@ const cuenta = ["Simulacros de 90 preguntas", "Práctica a tu medida", "Repaso d
       </section>
 
       <section class="paso" data-paso="4">
-        <div class="dice" id="simulacro">
+        <div class="dice" id="simulacro" data-menu="/#practica">
           <h2><span>90 preguntas. </span><span>3 horas. </span><span>Como el examen.</span></h2>
           <p>Rindes simulacros con exámenes pasados. Al terminar ves en qué fallaste y qué repasar.</p>
           <p class="aviso">Las cifras de las pantallas son de ejemplo.</p>
@@ -119,7 +121,7 @@ const cuenta = ["Simulacros de 90 preguntas", "Práctica a tu medida", "Repaso d
     </div>
 
     <!-- Las 90 preguntas, una bolita por pregunta: al cambiar de módulo viajan de una materia a otra -->
-    <section id="examen">
+    <section id="examen" data-menu="/#examen">
       <div class="intro">
         <h2>Así se reparten tus 90&nbsp;preguntas.</h2>
         <p>Depende del módulo de tu carrera. Toca otro y mira cómo cambian.</p>
@@ -140,7 +142,24 @@ const cuenta = ["Simulacros de 90 preguntas", "Práctica a tu medida", "Repaso d
       </ol>
     </section>
 
-    <section id="carreras" class="bloques">
+    <!-- Con cuánto se alcanzó la última vacante de la carrera elegida: el título es una frase que termina en el número.
+         Los decimales son el escalón donde se sienta el panda. Datos de src/data/puntajes.ts -->
+    <section id="puntajes" class="bloque ultima" data-menu="/#examen">
+      <h2>La última vacante de <span class="ucar">{CARRERA}</span> se alcanzó con <span class="sr">{num(corte)}</span></h2>
+      <div class="cifra">
+        <p aria-hidden="true"><b>{Math.trunc(corte)}</b><small>,{num(corte).slice(-2)}</small></p>
+        <div class="escalon"><Panda atuendo={inicial.atuendo} /><p class="globo">{cambio}</p></div>
+      </div>
+      <div class="luego">
+        <p>Son puntos sobre 600, del examen <span class="udonde">{donde}</span>. En el próximo será otro.</p>
+        <div class="ir">
+          <a class="btn al-corte" href={`/puntajes-ingreso-unc/#carrera=${llave(CARRERA)}`}>Ver todos los puntajes</a>
+          <button class="otra-car" type="button" aria-haspopup="dialog">Cambiar carrera</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="carreras" class="bloques" data-menu="/#carreras">
       <div class="bloque afin">
         <h2>¿Con qué carrera encajas más?</h2>
         <p>La app compara lo que dominas con lo que pide cada una de las 28 carreras de la UNC.</p>
@@ -176,7 +195,7 @@ const cuenta = ["Simulacros de 90 preguntas", "Práctica a tu medida", "Repaso d
       <!-- Las vacantes de la carrera elegida: el ancho de cada bloque es su número. Datos oficiales, src/data/proceso.ts -->
       <div class="bloque guia">
         <h2 aria-live="polite" aria-atomic="true"><span class="vcar">{CARRERA}</span> tuvo <b class="vtot">{sedes.reduce((t, x) => t + x[1], 0)}</b> vacantes.</h2>
-        <p>Fue en el último proceso, {PROCESO}, contando todas las modalidades. Mira también <a class="al-corte" href={`/puntajes-ingreso-unc/#carrera=${llave(CARRERA)}`}>con qué puntaje se alcanzó vacante</a>.</p>
+        <p>Fue en el último proceso, {PROCESO}, contando todas las modalidades. En la guía están las fechas, los puntajes y la fuente de cada dato.</p>
         <div class="ir">
           <a class="btn" href="/admision-unc/">Ver la guía de admisión</a>
           <button class="otra-car" type="button" aria-haspopup="dialog">Cambiar carrera</button>
@@ -190,7 +209,7 @@ const cuenta = ["Simulacros de 90 preguntas", "Práctica a tu medida", "Repaso d
 
     <!-- Testimonios: textuales y con permiso, confirmado por el dueño el 31-dic-2026. No se editan ni se añaden otros sin su
          confirmación. Lo único añadido es <mark>: lo que el lápiz subraya al llegar -->
-    <section id="voces" aria-labelledby="voces-t">
+    <section id="voces" data-menu="" aria-labelledby="voces-t">
       <div class="quienes">
         <h2 id="voces-t">Esto dicen los estudiantes.</h2>
         <p>La usaron con acceso anticipado. Son sus palabras, tal cual.</p>
@@ -204,7 +223,7 @@ const cuenta = ["Simulacros de 90 preguntas", "Práctica a tu medida", "Repaso d
       </div>
     </section>
 
-    <section id="descargar">
+    <section id="descargar" data-menu="">
       <h2>¿Empezamos?</h2>
       <p>Hoy bastan 10 preguntas.</p>
       <Tiendas />

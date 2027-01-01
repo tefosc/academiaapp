@@ -139,6 +139,19 @@ h1 { width: 100%; font-size: var(--h1); font-weight: 900; letter-spacing: -.03em
 .bolas i { aspect-ratio: 1; border-radius: 50%; background: var(--c); transition: background-color .5s; }
 .reparto li:nth-child(1) { --c: var(--c1); } .reparto li:nth-child(2) { --c: var(--c2); } .reparto li:nth-child(3) { --c: var(--c3); } .reparto li:nth-child(4) { --c: var(--c4); } .reparto li:nth-child(5) { --c: var(--c5); }
 
+/* ── La última vacante: el número es lo más grande, y el panda se sienta en los decimales ── */
+.ultima { margin: 0 14px 14px; scroll-margin-top: var(--libre); background: var(--m); color: var(--azul); transition: background-color .7s; }
+.ultima.larga h2 { font-size: 30px; }
+.cifra { position: relative; width: max-content; margin-top: 88px; font-size: min(36.5vw, 250px); }
+.cifra > p { display: flex; align-items: flex-end; font: 900 1em/.72 var(--titulo); letter-spacing: -.055em; font-variant-numeric: tabular-nums; margin-left: -.03em; }
+.cifra b { font-weight: inherit; }
+/* Con su propio espacio: si hereda el del número grande, la coma se mete debajo de las cifras */
+.cifra small { margin-left: .05em; font-size: .42em; line-height: .72; letter-spacing: -.02em; }
+.escalon { position: absolute; right: -.07em; bottom: calc(.3em - 4px); width: .56em; }
+.ultima .globo { left: auto; right: 90%; bottom: 72%; border-radius: 18px 18px 4px 18px; transform-origin: 100% 100%; }
+.luego { margin-top: 26px; }
+.luego > p { max-width: 30ch; }
+
 /* ── Bloques ── */
 .bloques { display: grid; gap: 14px; padding: 0 14px 14px; scroll-margin-top: var(--libre); }
 .bloque { position: relative; overflow: hidden; border-radius: 40px; padding: 34px 26px; }
@@ -191,8 +204,8 @@ h1 { width: 100%; font-size: var(--h1); font-weight: 900; letter-spacing: -.03em
 /* La guía: cada bloque es una sede y su ancho son sus vacantes. El panda se sienta encima */
 .guia { background: #a9eae0; color: var(--azul); padding-bottom: 26px; }
 .guia h2 .larga { font-size: .72em; line-height: 1.05; }
-.guia .ir { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-.guia .btn { min-height: 60px; font-size: 20px; }
+.ir { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.ir .btn { min-height: 60px; font-size: 20px; }
 .otra-car { min-height: 60px; padding: 0 22px; border: 3px solid var(--azul); border-radius: 20px; font: 700 20px/1.05 var(--titulo); }
 .otra-car:hover { background: #fff; }
 .gradas { position: relative; margin-top: 178px; }
@@ -237,6 +250,15 @@ mark { margin: 0 -.1em; padding: 0 .1em; color: inherit; background: linear-grad
   .reparto p { margin-top: 18px; font-size: 22px; flex-direction: column; gap: 4px; }
   .reparto b { font-size: 84px; line-height: .85; }
   .bolas { grid-template-columns: repeat(5, 1fr); gap: 8px; transform: scaleY(-1); } /* se apilan desde abajo */
+
+  .ultima { margin: 0 var(--margen) 20px; display: grid; grid-template-columns: auto 1fr; column-gap: 40px; }
+  .ultima h2 { grid-column: 1 / -1; max-width: 15em; }
+  .ultima.larga h2 { font-size: clamp(34px, 3.2vw, 46px); max-width: 19em; }
+  .cifra { align-self: end; margin-top: 76px; font-size: clamp(190px, 32vw - 115px, 318px); }
+  .escalon { width: .46em; right: -.02em; bottom: calc(.3em - 6px); }
+  .ultima .globo { bottom: 82%; font-size: 19px; }
+  .luego { align-self: end; margin: 26px 0 0; }
+  .luego > p { font-size: 20px; }
 
   .bloques { grid-template-columns: repeat(12, 1fr); gap: 20px; padding: 0 var(--margen) 20px; }
   .bloque { border-radius: 48px; padding: 44px; }
@@ -285,8 +307,9 @@ mark { margin: 0 -.1em; padding: 0 .1em; color: inherit; background: linear-grad
 
 /* Lo de abajo se calcula al acercarse. Las alturas son las medidas en cada ancho, sin contar el padding, para que los enlaces del menú caigan en su sitio:
    si cambia mucho el contenido de estos bloques, se vuelven a medir */
-#examen, .bloques, #voces, .pie { content-visibility: auto; }
+#examen, .ultima, .bloques, #voces, .pie { content-visibility: auto; }
 #examen { contain-intrinsic-height: auto calc(659px + 75.8vw); }
+.ultima { contain-intrinsic-height: auto 568px; }
 .bloques { contain-intrinsic-height: auto max(2587px, 2990px - 45vw); }
 #voces { contain-intrinsic-height: auto calc(1786px - 141.5vw); }
 .pie { contain-intrinsic-height: auto 749px; }
@@ -294,6 +317,7 @@ mark { margin: 0 -.1em; padding: 0 .1em; color: inherit; background: linear-grad
 @media (min-width: 640px) { #voces { contain-intrinsic-height: auto calc(1302px - 66vw); } }
 @media (min-width: 900px) {
   #examen { contain-intrinsic-height: auto min(311px + 29.4vw, 742px); }
+  .ultima { contain-intrinsic-height: auto clamp(352px, 21vw + 117px, 421px); }
   .bloques { contain-intrinsic-height: auto 1425px; }
   #voces { contain-intrinsic-height: auto 630px; }
   .pie { contain-intrinsic-height: auto 306px; }

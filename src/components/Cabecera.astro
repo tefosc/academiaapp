@@ -17,7 +17,7 @@ const aqui = Astro.url.pathname;
 <header class="cab">
   <a class="marca" href="/"><img src="/academia-favicon.svg" alt="" width="34" height="34" />AcademIA</a>
   <nav class="menu" aria-label="Principal">
-    {menu.map(([t, h]) => <a href={h} aria-current={h === aqui ? "page" : undefined}>{t}</a>)}
+    {menu.map(([t, h]) => <a href={h} class:list={{ senalado: h === aqui }} aria-current={h === aqui ? "page" : undefined}>{t}</a>)}
   </nav>
   <a class="mini" href={descargar}>Descargar</a>
 </header>
@@ -26,4 +26,43 @@ const aqui = Astro.url.pathname;
   import { lente } from "../scripts/lente";
   // Cuando la página ya se pintó
   requestAnimationFrame(() => setTimeout(() => lente([...document.querySelectorAll<HTMLElement>(".cab > *")])));
+
+  // El menú señala la sección en la que estás: cada una dice cuál es su enlace con data-menu (vacío si no tiene). La pastilla se dibuja en global.css
+  const menu = document.querySelector<HTMLElement>(".menu")!;
+  const enlaces = [...menu.querySelectorAll("a")];
+  const partes = [...document.querySelectorAll<HTMLElement>("[data-menu]")];
+  const senala = (a?: HTMLAnchorElement) => {
+    const de = enlaces.find((x) => x.ariaCurrent);
+    if (a === de) return;
+    de?.removeAttribute("aria-current");
+    if (!a) return;
+    // De dónde viene: el lado de adelante llega primero y la pastilla se estira. Si no había ninguna, aparece en su sitio
+    menu.dataset.va = !de ? "" : enlaces.indexOf(a) > enlaces.indexOf(de) ? "derecha" : "izquierda";
+    enlaces.forEach((x) => x.classList.toggle("senalado", x === a));
+    a.setAttribute("aria-current", "true");
+  };
+  if (partes.length && "IntersectionObserver" in window) {
+    const aLaVista = new Set<Element>();
+    let espera = 0; // al tocar un enlace, la pastilla va directo: no se detiene en las secciones del camino
+    const mira = () => {
+      const esta = partes.find((s) => aLaVista.has(s));
+      if (esta) senala(enlaces.find((a) => a.getAttribute("href") === esta.dataset.menu)); // entre un bloque y otro se queda como estaba
+    };
+    const ojo = new IntersectionObserver((es) => {
+      es.forEach((e) => aLaVista[e.isIntersecting ? "add" : "delete"](e.target));
+      if (!espera) mira();
+    }, { rootMargin: "-40% 0px -59.9% 0px" });
+    partes.forEach((s) => ojo.observe(s));
+    const suelta = () => {
+      clearTimeout(espera);
+      espera = window.setTimeout(() => { espera = 0; mira(); }, 160);
+    };
+    menu.addEventListener("click", (e) => {
+      const a = (e.target as Element).closest("a");
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey || !partes.some((s) => s.dataset.menu === a.getAttribute("href"))) return;
+      senala(a);
+      suelta();
+    });
+    addEventListener("scroll", () => espera && suelta(), { passive: true });
+  }
 </script>

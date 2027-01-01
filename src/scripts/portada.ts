@@ -9,7 +9,7 @@ export function empieza() {
   const todos = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
   const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ancha = matchMedia("(min-width: 900px)");
-  const muestra: { nivel: Record<string, number>; areas: Record<string, number[]>; vacantes: Record<string, [string, number][]> } = JSON.parse(uno("#muestra").textContent!);
+  const muestra: { nivel: Record<string, number>; areas: Record<string, number[]>; vacantes: Record<string, [string, number][]>; cortes: Record<string, [number, string, string]> } = JSON.parse(uno("#muestra").textContent!);
   const raiz = document.documentElement;
   const FRENA = "cubic-bezier(.2,.8,.2,1)";
 
@@ -26,7 +26,7 @@ export function empieza() {
   const viaje = uno(".viaje");
   const globo = uno(".sienta .globo");
   const { pandas, aLaVista, despierta } = manada(todos<SVGSVGElement>(".panda"), quieto, (p) => p === ultimo && p.gesto("baila"));
-  const [panda, atento, , ultimo] = [...pandas.values()];
+  const [panda, enEscalon, atento, , ultimo] = [...pandas.values()];
   const dice = (v: string) => {
     if (globo.textContent === v) return;
     globo.textContent = v;
@@ -209,6 +209,7 @@ export function empieza() {
     if (paso === 0) dice(frase);
     despierta();
     reparte(m);
+    corta(v);
     asienta(v);
   };
   const porNombre = (v: string) => carreras.find((c) => nombre(c) === v)!;
@@ -253,7 +254,7 @@ export function empieza() {
     cierra();
   });
   panel.addEventListener("close", () => { delete panel.dataset.closing; barra(0); });
-  [campo, uno(".todas"), uno(".otra-car")].forEach((b) => b.addEventListener("click", abre));
+  [campo, uno(".todas"), ...todos(".otra-car")].forEach((b) => b.addEventListener("click", abre));
   uno(".cerrar", panel).addEventListener("click", cierra);
   if (!("closedBy" in HTMLDialogElement.prototype)) panel.addEventListener("click", (e) => { // Safari: cerrar al tocar fuera
     const r = panel.getBoundingClientRect();
@@ -360,13 +361,43 @@ export function empieza() {
     }, { threshold: 0.3 }).observe(tablas);
   }
 
+  /* ── La última vacante: el número va del corte de una carrera al de la otra ── */
+  const ultima = uno(".ultima");
+  const [entero, decimos] = [uno(".cifra b"), uno(".cifra small")];
+  const ucar = uno(".ucar");
+  const alCorte = uno<HTMLAnchorElement>(".al-corte");
+  let vez = 0;
+  alCorte.addEventListener("click", () => (uno(".cifra > p").style.viewTransitionName = "puntaje")); // el número viaja a su lugar en la otra página
+  function corta(v: string) {
+    const [corte, donde, cambio] = muestra.cortes[v];
+    alCorte.hash = "carrera=" + llano(v).replace(/[^a-z]+/g, "-"); // igual que llave() en data/puntajes.ts
+    funde(ucar, v);
+    ultima.classList.toggle("larga", v.length > 26);
+    funde(uno(".udonde"), donde);
+    funde(uno(".globo", ultima), cambio);
+    const escribe = (n: number) => { [entero.textContent, decimos.textContent] = n.toFixed(2).replace(".", " ,").split(" "); };
+    uno(".sr", ultima).textContent = corte.toFixed(2).replace(".", ",");
+    const yo = ++vez;
+    const { top, bottom } = ultima.getBoundingClientRect();
+    if (quieto || top > innerHeight || bottom < 0) return escribe(corte);
+    enEscalon.gesto("salta");
+    const desde = +(entero.textContent! + decimos.textContent!.replace(",", "."));
+    const t0 = performance.now();
+    const da = (t: number) => {
+      if (yo !== vez) return;
+      const p = lim((t - t0) / 800);
+      escribe(desde + (corte - desde) * (1 - (1 - p) ** 3));
+      if (p < 1) requestAnimationFrame(da);
+    };
+    requestAnimationFrame(da);
+  }
+
   /* ── La guía: los bloques cambian de ancho con las vacantes de la carrera ── */
   const sedes = todos<HTMLElement>(".sedes li");
   const vcar = uno(".vcar");
   const bloques = uno(".bloques");
   function asienta(v: string) {
     const suyas = muestra.vacantes[v];
-    uno<HTMLAnchorElement>(".al-corte").hash = "carrera=" + llano(v).replace(/[^a-z]+/g, "-"); // igual que llave() en data/puntajes.ts
     const { top, bottom } = bloques.getBoundingClientRect();
     const cerca = !quieto && top < innerHeight && bottom > 0; // lejos no se mide: obligaría a calcular todo el bloque
     const antes = cerca ? sedes.map((li) => li.getBoundingClientRect()) : [];

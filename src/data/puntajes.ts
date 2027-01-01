@@ -34,5 +34,15 @@ export const puntajes = filas.map((f) => {
 
 /** 434.31 → "434,31" */
 export const num = (v: number) => v.toFixed(2).replace(".", ",");
+
+/** Para la portada: el último corte de una carrera en su primera sede, de qué examen es y cuánto cambió */
+export const ultimo = (carrera: string): [corte: number, donde: string, cambio: string] => {
+  const { min, sede } = filas.find((f) => f.carrera === carrera)!;
+  const i = min.findLastIndex((v) => v !== null);
+  const antes = min.slice(0, i).findLast((v) => v !== null);
+  const d = antes == null ? 0 : min[i]! - antes;
+  const n = Math.round(Math.abs(d));
+  return [min[i]!, `${examenes[i].id} de ${sede}`, n ? `${d > 0 ? "Subió" : "Bajó"} ${n} ${n === 1 ? "punto" : "puntos"}.` : "Casi igual."];
+};
 /** Nombre corto para el celular */
 export const breve = (v: string) => v.replace(/^Ingeniería/, "Ing.").replace(/^Educación:?/, "Educ.").replace("Ciencias Naturales", "CC. NN.");

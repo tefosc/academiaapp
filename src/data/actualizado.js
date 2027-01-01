@@ -1,7 +1,7 @@
 // Último cambio de contenido de cada página. Sale en el sitemap, para que los buscadores vuelvan a leerla, y en la guía
 // ("Revisado el…"). Se cambia al cambiar lo que dice la página, no por un retoque de diseño: si no es verdad, Google deja de creerle.
 export default {
-  "/": "2026-12-31",
+  "/": "2027-01-01",
   "/admision-unc/": "2026-12-31",
   "/puntajes-ingreso-unc/": "2027-01-01",
   "/docs/privacy-policy/": "2026-12-27",

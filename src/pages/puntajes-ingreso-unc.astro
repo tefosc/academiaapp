@@ -100,7 +100,7 @@ const jsonLd = {
           </div>
           <p class="fijo">{una.carrera}, sede {una.sede}</p>
           <div class="dato" aria-live="polite">
-            <p class="corte">{num(ultimo(una))}</p>
+            <p class="corte" set:html={num(ultimo(una)).replace(",", "<i>,</i>")} />
             <p class="que">El puntaje más bajo que alcanzó vacante en el examen <b class="cual">{nombreDe(examenes[ULTIMO])}</b>, sobre 600.</p>
             <p class="mas">Postularon {una.post[ULTIMO]}, quedaron aptos {una.aptos[ULTIMO]} y el más alto sacó {num(una.max[ULTIMO]!)}.</p>
           </div>
@@ -128,7 +128,7 @@ const jsonLd = {
       <div class="wrap">
         <div class="titular">
           <h2>¿Para qué carreras alcanzaba tu puntaje?</h2>
-          <p>Mueve la barra hasta lo que sacaste en tu último simulacro. Es lo que pasó el {fecha(examenes[ULTIMO].dia)} en Cajamarca: en el próximo examen los cortes serán otros.</p>
+          <p>Arrastra al panda hasta lo que sacaste en tu último simulacro. Es lo que pasó el {fecha(examenes[ULTIMO].dia)} en Cajamarca: en el próximo examen los cortes serán otros.</p>
         </div>
 
         <div class="medidor" style={`--p:${MIO / LARGO}`}>
@@ -236,7 +236,7 @@ const jsonLd = {
     type Fila = [llave: string, carrera: string, sede: string, modulo: string, ropa: string, min: (number | null)[], max: (number | null)[], post: (number | null)[], aptos: (number | null)[]];
     const uno = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
     const todos = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
-    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let quieto = true; // hasta que la página se ve, la carrera del enlace se pone de golpe: sin esto se asomaba la de por defecto
     const FRENA = "cubic-bezier(.2,.8,.2,1)";
     const dice = (n: Element, detail: object) => n.dispatchEvent(new CustomEvent("dice", { detail }));
     const num = (v: number) => v.toFixed(2).replace(".", ",");
@@ -244,6 +244,7 @@ const jsonLd = {
 
     const { tope, examenes, filas } = JSON.parse(uno("#datos").textContent!) as { tope: number; examenes: [string, string][]; filas: Fila[] };
     const tapa = uno(".tapa");
+    tapa.classList.add("de-golpe");
     const campo = uno<HTMLSelectElement>("#carrera");
     const sedes = uno(".sedes");
     const torres = todos<HTMLLIElement>(".torres > li");
@@ -256,6 +257,7 @@ const jsonLd = {
     const funde = (n: HTMLElement, v: string) => {
       if (n.textContent === v) return;
       n.textContent = v;
+      if (n.matches(".corte")) n.innerHTML = v.replace(",", "<i>,</i>");
       if (!quieto) n.animate([{ opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0)" }], { duration: 340, easing: FRENA });
     };
     /** El panda pasa a otro asiento. `salto`: cuánto sube por el camino; con 0 va derecho, junto con la columna que crece */
@@ -380,6 +382,42 @@ const jsonLd = {
       hasta = n;
     };
     mio.addEventListener("input", mide);
+
+    // Al panda también se le agarra: lleva la bolita consigo. Con el teclado se usa la barra
+    const enRiel = uno(".en-riel");
+    let toma: number | null = null; // distancia entre el dedo y la bolita al agarrarlo, para que no dé un salto
+    let antes = 0;
+    let calma = 0;
+    enRiel.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      const r = mio.parentElement!.getBoundingClientRect();
+      e.preventDefault(); // que no empiece a seleccionar texto
+      mio.focus({ preventScroll: true, focusVisible: false } as FocusOptions); // el aro, solo con el teclado
+      enRiel.setPointerCapture(e.pointerId);
+      enRiel.classList.add("agarrado");
+      toma = e.clientX - r.left - (+mio.value / +mio.max) * r.width;
+      antes = e.clientX;
+    });
+    enRiel.addEventListener("pointermove", (e) => {
+      if (toma === null) return;
+      const r = mio.parentElement!.getBoundingClientRect();
+      const v = String(Math.round(Math.min(1, Math.max(0, (e.clientX - toma - r.left) / r.width)) * +mio.max));
+      if (!quieto) { // se inclina hacia atrás, como quien va sobre ruedas, y al parar se endereza
+        enRiel.style.rotate = `${Math.max(-10, Math.min(10, (antes - e.clientX) * 0.9))}deg`;
+        clearTimeout(calma);
+        calma = window.setTimeout(() => (enRiel.style.rotate = ""), 90);
+      }
+      antes = e.clientX;
+      if (v === mio.value) return;
+      mio.value = v;
+      mide();
+    });
+    const suelta = () => {
+      toma = null;
+      enRiel.classList.remove("agarrado");
+    };
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => enRiel.addEventListener(t, suelta));
+
     if (+mio.value !== +mio.defaultValue) mide(); // el navegador lo recuerda al volver atrás
 
     /* ── Llega con su carrera: /puntajes-ingreso-unc/#carrera=derecho ── */
@@ -390,7 +428,16 @@ const jsonLd = {
       elige(f, false);
     };
     addEventListener("hashchange", llega);
-    requestAnimationFrame(() => setTimeout(llega)); // después de pandas.ts, para que el panda ya sepa vestirse
+    const deFabrica = fila;
+    llega();
+    requestAnimationFrame(() => setTimeout(() => { // después de pandas.ts, para que el panda ya sepa vestirse
+      if (fila !== deFabrica) {
+        dice(panda, { ...cambio(), ropa: fila[4] });
+        dispatchEvent(new CustomEvent("barra", { detail: 0 }));
+      }
+      tapa.classList.remove("de-golpe");
+      quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }));
   </script>
 </Layout>
 
@@ -401,6 +448,7 @@ main p a, main dd a { color: var(--azul); text-underline-offset: 3px; }
 
 /* ── La carrera elegida ── */
 .tapa { overflow-x: clip; transition: background-color .6s var(--sale); }
+.tapa.de-golpe, .de-golpe .torres i, .de-golpe .pone { transition: none; }
 .top-grid { display: grid; gap: 20px; padding-block: 24px 22px; }
 .tapa h1 { font-size: clamp(44px, 12vw, 58px); }
 :global(html:not(.js)) .elige, :global(.js) .fijo { display: none; }
@@ -427,7 +475,8 @@ select {
 .sedes > :global(button) { min-height: 48px; padding: 0 20px; border-radius: 24px; background: var(--f); color: var(--azul); font: 700 17px/1 var(--titulo); transition: background-color .3s, color .3s; }
 .sedes > :global(button[aria-pressed="true"]) { background: var(--azul); color: #fff; }
 .dato { margin-top: 24px; color: var(--azul); }
-.corte { font: 900 clamp(100px, 32vw, 150px)/.74 var(--titulo); letter-spacing: -.055em; font-variant-numeric: tabular-nums; margin-left: -.04em; }
+.corte { view-transition-name: puntaje; font: 900 clamp(98px, 31vw, 150px)/.74 var(--titulo); letter-spacing: -.055em; font-variant-numeric: tabular-nums; margin-left: -.04em; }
+.corte :global(i) { font-style: normal; margin: 0 .035em 0 .04em; } /* la coma, con su aire: pegada se confunde con las cifras */
 .que { margin-top: 24px; max-width: 26em; font-size: 18px; line-height: 1.4; }
 .que b { white-space: nowrap; }
 .mas { margin-top: 8px; max-width: 30em; font-size: 16px; line-height: 1.45; }
@@ -462,7 +511,9 @@ select {
 .cuenta b { font-weight: 900; font-size: 1.9em; line-height: .9; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .riel { position: relative; margin-top: 104px; }
 .riel::before { content: ""; position: absolute; inset: 18px 0 auto; height: 20px; border-radius: 10px; background: linear-gradient(to right, var(--azul) var(--raya), #b9caf3 0); }
-.riel :global(.en-riel) { left: var(--raya); bottom: calc(100% - 17px); width: 90px; margin-left: -45px; }
+.riel :global(.en-riel) { left: var(--raya); bottom: calc(100% - 17px); width: 90px; margin-left: -45px; pointer-events: auto; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transform-origin: 50% 100%; transition: rotate .3s var(--sale); }
+.riel :global(.en-riel.agarrado) { cursor: grabbing; }
+.riel :global(.en-riel .globo) { pointer-events: none; }
 #mio { position: relative; appearance: none; display: block; width: calc(100% + var(--boton)); height: 56px; margin: 0 calc(var(--boton) / -2); background: none; cursor: pointer; touch-action: pan-y; }
 #mio::-webkit-slider-runnable-track { height: var(--boton); background: none; }
 #mio::-webkit-slider-thumb { appearance: none; width: var(--boton); height: var(--boton); border: 0; border-radius: 50%; background: var(--azul); }
@@ -569,7 +620,7 @@ select {
   .elige { margin-top: 28px; }
   select { font-size: 24px; }
   .dato { margin-top: 40px; }
-  .corte { font-size: clamp(118px, 13.4vw, 194px); }
+  .corte { font-size: clamp(116px, 13vw, 189px); }
   .que { margin-top: 34px; font-size: 20px; }
   .mas { font-size: 18px; }
   .torre { padding-top: 168px; }
