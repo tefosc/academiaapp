@@ -5,3 +5,8 @@ Tipografías alojadas en este sitio (variables, recortadas a los caracteres del 
 
 Se distribuyen bajo la SIL Open Font License 1.1:
 https://openfontlicense.org
+
+- Roboto         © 2011 Google Inc. Variable, recortada a las letras del español y a los grosores 400 a 800.
+
+Se distribuye bajo la Licencia Apache 2.0:
+http://www.apache.org/licenses/LICENSE-2.0
