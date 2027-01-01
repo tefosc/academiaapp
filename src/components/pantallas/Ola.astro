@@ -1,0 +1,9 @@
+---
+// Una de las dos olas del agua. Su lugar lo da el CSS (.ola) con --y; el color, `color`.
+import { ANCHO, CRESTA, OLAS, ola } from "../../data/agua";
+interface Props { cual: keyof typeof OLAS; color: string }
+const { cual, color } = Astro.props;
+const o = OLAS[cual];
+---
+
+<svg class="ola" viewBox={`0 0 ${ANCHO + o.largo} ${CRESTA}`} style={`--l:${o.largo};animation-duration:${o.s}s`} aria-hidden="true"><path fill={color} d={ola(o)} /></svg>

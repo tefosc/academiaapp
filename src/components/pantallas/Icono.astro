@@ -1,0 +1,7 @@
+---
+// Un ícono de la app. El tamaño lo da el CSS de cada pantalla.
+import { iconos, type Icono } from "../../data/iconos";
+interface Props { n: Icono }
+---
+
+<svg viewBox="0 0 512 525" aria-hidden="true"><path fill="currentColor" d={iconos[Astro.props.n]} /></svg>

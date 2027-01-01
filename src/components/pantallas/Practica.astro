@@ -1,27 +1,31 @@
 ---
-// Práctica (promo/web/practica.png): una burbuja por materia. Como en la app, tocar una lleva a las preguntas.
+// Práctica (PracticeScreen.js y PracticeBubbles.js): una burbuja por materia. Como en la app, tocar una lleva a las preguntas.
 import Barra from "./Barra.astro";
-// nombre, porcentaje, centro x, centro y y radio en cqw, color
-const burbujas: [string, number, number, number, number, string][] = [
-  ["Humanidades", 63, 32.9, 67, 24.7, "#f59e0b"],
-  ["Ciencias", 67, 77.2, 48.5, 20.2, "#b9caf3"],
-  ["Matemáticas", 69, 72.3, 93.9, 18.7, "#dbe5f9"],
-  ["Raz. Matemático", 75, 20.7, 115.9, 15.7, "#b9caf3"],
-  ["Raz. Verbal", 75, 54, 135.4, 15.7, "#dbe5f9"],
-  ["Comunicación", 88, 83.6, 127, 14.4, "#b9caf3"],
+import Icono from "./Icono.astro";
+import Ola from "./Ola.astro";
+// nombre, porcentaje, centro x, centro y, radio y letra, todo como lo calcula practiceBubbles.js, y color
+const burbujas: [string, number, number, number, number, number, string][] = [
+  ["Humanidades", 63, 134.5, 277.5, 101.3, 27.4, "#f59e0b"],
+  ["Ciencias", 67, 316.4, 201.5, 83.7, 22.6, "#b9caf3"],
+  ["Matemáticas", 69, 299.6, 383.1, 77.1, 20.8, "#dbe5f9"],
+  ["Raz. Matemático", 75, 87.1, 478.5, 64.1, 17.3, "#b9caf3"],
+  ["Raz. Verbal", 75, 222.5, 561, 64.1, 17.3, "#dbe5f9"],
+  ["Comunicación", 88, 345.4, 518.6, 58.1, 15, "#b9caf3"],
 ];
 ---
 
 <div class="pant practica">
+  <div class="p-agua"></div>
+  <Ola cual="atras" color="#274495" />
+  <Ola cual="delante" color="#2f4d9f" />
   <p class="p-tit">Práctica</p>
-  <p class="p-cuantas">10 preguntas <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg></p>
+  <p class="p-cuantas">10 preguntas<Icono n="chevron-down" /></p>
   <p class="p-sub">La más grande es la que más te falta</p>
-  <svg class="p-agua" viewBox="0 0 100 180" aria-hidden="true"><path d="M0 3Q12 0 26 2.4T56 2.6T100 1.4V180H0Z" /></svg>
-  {burbujas.map(([n, v, x, y, r, c], i) => (
-    <a class="burb" href="#pregunta" style={`left:${x - r}cqw;top:${y - r}cqw;width:${2 * r}cqw;font-size:${(r * 0.27).toFixed(1)}cqw;--c:${c};--i:${i}`}>
+  {burbujas.map(([n, v, x, y, r, f, c], i) => (
+    <a class="burb" href="#pregunta" style={`--x:${x};--t:${y};--r:${r};--f:${f};--c:${c};--i:${i}`}>
       <span>{n}</span><b>{v}&nbsp;%</b>
     </a>
   ))}
-  <a class="p-medida" href="#pregunta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>Práctica a mi medida</a>
-  <Barra en={1} />
+  <a class="p-medida" href="#pregunta"><Icono n="play" />Práctica a mi medida</a>
+  <Barra en="Práctica" />
 </div>

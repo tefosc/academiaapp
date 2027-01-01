@@ -45,7 +45,7 @@ h1 { width: 100%; font-size: var(--h1); font-weight: 900; letter-spacing: -.03em
 .sienta { position: absolute; left: 44%; bottom: calc(100% - var(--w) * .055); width: 52%; translate: -50% 0; }
 .sienta .globo { max-width: calc(50vw - var(--w) * .17 - 10px); }
 /* En el repaso, el panda está dentro de la pantalla, detrás de la tarjeta, como en la app */
-.adentro .sienta { left: 50%; bottom: auto; top: calc(var(--w) * 1.005); width: 47%; clip-path: inset(-60% -90% calc(100% - var(--w) * .4) -90%); }
+.adentro .sienta { left: 50%; bottom: auto; top: calc(var(--w) * .968); width: 51%; clip-path: inset(-60% -90% calc(100% - var(--w) * .434) -90%); }
 .adentro .sienta .globo { left: 88%; bottom: auto; top: 6%; padding: calc(var(--w) * .02) calc(var(--w) * .032); font: 700 calc(var(--w) * .038)/1.2 "Public Sans", sans-serif; }
 
 .d { position: absolute; left: 50%; top: calc(var(--w) * (var(--p) + .98)); translate: -50% -50%; color: var(--forma); transition: color .7s; }

@@ -1,15 +1,31 @@
 ---
-// Una pregunta de muestra que se responde aquí mismo (promo/web/pregunta.png).
-const opciones = ["20", "25", "30", "35", "40"];
-const CORRECTA = "30";
+// La pregunta de una práctica (PracticeSessionScreen.js y QuestionCard.js), que se responde aquí mismo. Dos cosas cambian
+// frente a la app: la letra es algo más grande, para que se lea y se toque bien a este tamaño, y la corrección sale al
+// tocar (en la app sale al terminar; sus colores son los de SolutionQuestionCard.js).
+import Icono from "./Icono.astro";
+// Preguntas de ejemplo: tema, pregunta, alternativas y cuál es la correcta. "Siguiente" pasa de una a otra (portada.ts)
+const preguntas: [string, string, string[], number][] = [
+  ["Razonamiento Matemático", "¿Cuánto es el 15\u00a0% de 200?", ["20", "25", "30", "35", "40"], 2],
+  ["Comunicación", "¿Cuál está bien escrita?", ["Exibir", "Exhibir", "Exivir", "Exhivir", "Ecshibir"], 1],
+  ["Ciencias", "¿Qué planeta está más cerca del Sol?", ["Venus", "La Tierra", "Marte", "Mercurio", "Júpiter"], 3],
+];
+const [tema, q, opciones] = preguntas[0];
 ---
 
-<div class="pant pregunta">
-  <p class="arriba"><span>Pregunta de ejemplo</span><span>1/10</span></p>
-  <p class="tema">Razonamiento Matemático</p>
-  <p class="q">¿Cuánto es el 15&nbsp;% de 200?</p>
-  {opciones.map((o, i) => (
-    <button class="op" type="button" data-si={o === CORRECTA ? "" : undefined}><b>{"ABCDE"[i]}</b>{o}</button>
-  ))}
-  <button class="otra" type="button" hidden>Responder otra vez</button>
+<div class="pant pregunta" data-preguntas={JSON.stringify(preguntas)}>
+  <p class="q-alto"><Icono n="close" /><span class="q-va">Pregunta 1 de 10</span><span class="q-n">0/10</span></p>
+  <p class="q-barra"><i></i></p>
+  <p class="q-tit q-va">Pregunta 1 de 10</p>
+  <p class="q-tema">{tema}</p>
+  <p class="q" aria-live="polite">{q}</p>
+  <div class="ops">
+    {opciones.map((o, i) => (
+      <button class="op" type="button"><b>{"ABCDE"[i]}</b><span><span class="o">{o}</span><small><Icono n="checkmark-circle" />Correcta</small></span></button>
+    ))}
+  </div>
+  <div class="q-pie">
+    <p><span class="q-n">0/10</span> respondidas</p>
+    <button class="antes" type="button" hidden><Icono n="chevron-back" />Anterior</button>
+    <button class="sigue" type="button">Siguiente<Icono n="chevron-forward" /></button>
+  </div>
 </div>

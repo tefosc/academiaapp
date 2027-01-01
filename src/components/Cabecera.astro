@@ -27,6 +27,14 @@ const aqui = Astro.url.pathname;
   // Cuando la página ya se pintó
   requestAnimationFrame(() => setTimeout(() => lente([...document.querySelectorAll<HTMLElement>(".cab > *")])));
 
+  // En la portada el logo sube al inicio sin volver a cargarla: así no se pierde la carrera elegida
+  document.querySelector<HTMLAnchorElement>(".marca")!.addEventListener("click", (e) => {
+    if (location.pathname !== "/" || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    history.replaceState(null, "", "/");
+    scrollTo({ top: 0 });
+  });
+
   // El menú señala la sección en la que estás: cada una dice cuál es su enlace con data-menu (vacío si no tiene). La pastilla se dibuja en global.css
   const menu = document.querySelector<HTMLElement>(".menu")!;
   const enlaces = [...menu.querySelectorAll("a")];

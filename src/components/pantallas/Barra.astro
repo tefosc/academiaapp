@@ -1,16 +1,17 @@
 ---
-// La barra de abajo de la app. `en` es la pestaña abierta.
-interface Props { en: number }
+// La barra de abajo de la app (MiAppTesis, src/navigation/FloatingTabBar.js). `en` es la pestaña abierta.
+import Icono from "./Icono.astro";
+interface Props { en: "Home" | "Práctica" | "Exámenes" }
 const { en } = Astro.props;
 const barra = [
-  ["Home", "M4 11.5 12 4l8 7.5V20h-5.5v-5h-5v5H4z"],
-  ["Práctica", "M13 3 5 14h6l-1 7 8-11h-6z"],
-  ["Exámenes", "M12 6c-2-1.6-5-2-8-1.8v14c3-.2 6 .2 8 1.8 2-1.6 5-2 8-1.8v-14c-3-.2-6 .2-8 1.8zm0 0v14"],
-  ["Progreso", "M3 17l6-6 4 4 8-8m-5 0h5v5"],
-  ["Perfil", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8c.6-3.6 3.5-5 7-5s6.4 1.4 7 5z"],
-];
+  ["Home", "home", "home-outline"],
+  ["Práctica", "flash", "flash-outline"],
+  ["Exámenes", "book", "book-outline"],
+  ["Progreso", "trending-up-outline", "trending-up-outline"],
+  ["Perfil", "person-outline", "person-outline"],
+] as const;
 ---
 
 <div class="barra" aria-hidden="true">
-  {barra.map(([t, d], i) => <span class={i === en ? "si" : undefined}><svg viewBox="0 0 24 24"><path d={d} /></svg>{t}</span>)}
+  {barra.map(([t, lleno, linea]) => <span class={t === en ? "si" : undefined}><i><Icono n={t === en ? lleno : linea} /></i>{t}</span>)}
 </div>

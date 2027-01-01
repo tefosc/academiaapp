@@ -2,6 +2,7 @@
 // Los teléfonos se quedan con position: sticky; aquí nunca se detiene ni se dirige el scroll.
 import { lim, manada } from "./panda";
 import { frases } from "../data/frases";
+import { largoDe, superficie } from "../data/agua";
 
 // Se llama cuando la página ya se pintó: así el primer dibujo no espera a este código
 export function empieza() {
@@ -69,11 +70,11 @@ export function empieza() {
     arma(n);
     if (ancha.matches) setTimeout(() => paso !== antes && lados[antes].classList.remove("va"), 450); // al volver, se arma otra vez
     dice(n ? DICE[n] : frase);
-    if (n === 2) uno(".pregunta .op:disabled") ? reinicia() : panda.cara("curioso");
-    else panda.cara("feliz");
+    panda.cara(n === 2 ? "curioso" : n === 3 ? "festeja" : "feliz");
+    panda.brazos(n === 3);
+    if (n === 2) reinicia();
     panda.mirar(n === 1 ? -5 : 0, n === 1 || n === 2 ? 8 : 0);
     if (n === 4) panda.gesto("salta");
-    if (n === 3) panda.gesto("saluda");
     despierta();
   };
   const sube = (nodo: HTMLElement, hasta: number) => {
@@ -143,7 +144,7 @@ export function empieza() {
   const cuenta = (hasta: number) => {
     const cifras = todos(".cn");
     const desde = +cifras[0].textContent!;
-    inicio.style.setProperty("--n", String(hasta));
+    inicio.style.setProperty("--y", String(superficie(hasta)));
     const t0 = performance.now();
     const yo = ++turno;
     const da = (t: number) => {
@@ -193,6 +194,7 @@ export function empieza() {
     cabe();
     if (!quieto) campo.animate([{ width: antes + "px" }, { width: campo.offsetWidth + "px" }], { duration: 420, easing: FRENA });
     funde(enTelefono, v);
+    enTelefono.parentElement!.dataset.largo = String(largoDe(v));
     vuela(desde);
     // Entre las cinco siempre está la elegida: toma el lugar de la de su módulo
     cinco.forEach((b) => {
@@ -296,26 +298,68 @@ export function empieza() {
     }, { passive: true });
   }
 
-  /* ── La pregunta dentro del teléfono ── */
-  const opciones = todos<HTMLButtonElement>(".op");
-  const otra = uno<HTMLButtonElement>(".otra");
-  function reinicia() {
-    opciones.forEach((o) => { o.disabled = false; o.classList.remove("si", "no"); });
-    otra.hidden = true;
+  /* ── La pregunta dentro del teléfono: se marca como en la app y enseguida se corrige ── */
+  const preguntada = uno(".pregunta");
+  const preguntas: [string, string, string[], number][] = JSON.parse(preguntada.dataset.preguntas!);
+  const opciones = todos<HTMLButtonElement>(".op", preguntada);
+  const antes = uno<HTMLButtonElement>(".antes", preguntada);
+  const marcadas: number[] = []; // qué se marcó en cada una
+  let va = 0;
+  const pinta = (corrige = true) => {
+    const [tema, texto, alternativas, buena] = preguntas[va];
+    const mia = marcadas[va];
+    const hechas = marcadas.filter((m) => m !== undefined).length;
+    todos(".q-va", preguntada).forEach((e) => (e.textContent = `Pregunta ${va + 1} de 10`));
+    todos(".q-n", preguntada).forEach((e) => (e.textContent = `${hechas}/10`));
+    uno(".q-barra", preguntada).style.setProperty("--va", String(hechas / 10));
+    uno(".q-tema", preguntada).textContent = tema;
+    const q = uno(".q", preguntada);
+    if (q.textContent !== texto) q.textContent = texto;
+    antes.hidden = va === 0;
+    opciones.forEach((o, i) => {
+      const lista = mia !== undefined;
+      uno(".o", o).textContent = alternativas[i];
+      o.disabled = lista;
+      o.classList.toggle("mia", i === mia && !corrige);
+      o.classList.toggle("si", lista && corrige && i === buena);
+      o.classList.toggle("no", lista && corrige && i === mia && i !== buena);
+    });
+  };
+  let corrige = 0;
+  const pasa = (n: number, v = DICE[2]) => {
+    clearTimeout(corrige);
+    va = n;
+    pinta();
     panda.cara("curioso");
-    dice(DICE[2]);
-  }
-  opciones.forEach((o) => o.addEventListener("click", () => {
-    const bien = "si" in o.dataset;
-    opciones.forEach((x) => { x.disabled = true; if ("si" in x.dataset) x.classList.add("si"); });
-    if (!bien) o.classList.add("no");
-    otra.hidden = false;
-    panda.cara(bien ? "feliz" : "atento");
-    panda.gesto(bien ? "salta" : "idea");
-    dice(bien ? "¡Esa era!" : "Era 30. Vuelve mañana.");
+    dice(v);
     despierta();
+  };
+  function reinicia() {
+    marcadas.length = 0;
+    pasa(0);
+  }
+  opciones.forEach((o, i) => o.addEventListener("click", () => {
+    marcadas[va] = i;
+    pinta(false);
+    corrige = window.setTimeout(() => {
+      const buena = preguntas[va][3];
+      const bien = i === buena;
+      pinta();
+      panda.cara(bien ? "feliz" : "atento");
+      panda.gesto(bien ? "salta" : "idea");
+      dice(bien ? "¡Esa era!" : `Era la ${"ABCDE"[buena]}. Mañana te la repito.`);
+      despierta();
+    }, quieto ? 0 : 420);
   }));
-  otra.addEventListener("click", () => { reinicia(); opciones[0].focus({ preventScroll: true }); });
+  antes.addEventListener("click", () => {
+    pasa(va - 1);
+    if (!va) uno<HTMLButtonElement>(".sigue", preguntada).focus({ preventScroll: true }); // "Anterior" ya no está
+  });
+  uno(".sigue", preguntada).addEventListener("click", () => {
+    if (va < preguntas.length - 1) return pasa(va + 1);
+    marcadas.length = 0;
+    pasa(0, "En la app hay más.");
+  });
 
   /* ── Las 90 preguntas: cada bolita viaja a la materia que le toca en el módulo nuevo ── */
   const pestanas = todos<HTMLButtonElement>(".pestanas button");

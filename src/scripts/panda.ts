@@ -85,6 +85,8 @@ export class Panda {
 
   cara(c: Cara) { this.base.cara = CARAS[c]; }
   gesto(n: Gesto) { this.gesto_ = { f: GESTOS[n], t: performance.now() / 1e3 }; }
+  /** Los dos brazos en alto, hasta que se bajen */
+  brazos(arriba: boolean) { this.base.izq = this.base.der = arriba ? 0 : 100; }
   mirar(x: number, y: number) { this.base.ojoX = x; this.base.ojoY = y; }
   /** Mira hacia un punto de la pantalla */
   sigue(x: number, y: number) {
