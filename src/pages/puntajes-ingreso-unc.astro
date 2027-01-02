@@ -52,7 +52,8 @@ const datos = {
 
 const iso = actualizado["/puntajes-ingreso-unc/"];
 const title = "Puntajes mínimos de ingreso UNC 2026 por carrera";
-const description = `Con qué puntaje se alcanzó vacante en cada carrera de la UNC, Cajamarca, de 2023 a 2026. En el ${examenes[ULTIMO].id}: Medicina ${en("Medicina Humana", "Cajamarca")}, Ingeniería Civil ${en("Ingeniería Civil", "Cajamarca")}, Derecho ${en("Derecho", "Cajamarca")}.`;
+const description = `AcademIA reunió los puntajes de ${examenes.length} exámenes de la UNC, por carrera y sede. Medicina cerró en ${en("Medicina Humana", "Cajamarca")} en el ${examenes[ULTIMO].id}. Mira para qué carreras alcanzaba tu puntaje.`;
+const imagen = "/og-puntajes-v1.png";
 const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const siteUrl = Astro.site!.toString().replace(/\/$/, "");
 const jsonLd = {
@@ -66,6 +67,7 @@ const jsonLd = {
       description,
       inLanguage: "es-PE",
       dateModified: iso,
+      primaryImageOfPage: `${siteUrl}${imagen}`,
       isPartOf: { "@id": `${siteUrl}/#website` },
       publisher: { "@id": `${siteUrl}/#organization` },
     },
@@ -97,7 +99,7 @@ const jsonLd = {
 };
 ---
 
-<Layout title={title} description={description} color="#fbc9c4">
+<Layout title={title} description={description} color="#fbc9c4" image={imagen} imageAlt="Puntajes mínimos de ingreso UNC por carrera, de 2023 a 2026. Recopilación de AcademIA">
   <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
   <script type="application/json" id="datos" is:inline set:html={JSON.stringify(datos)} />
 
@@ -108,7 +110,8 @@ const jsonLd = {
       <div class="wrap top-grid">
         <div class="quien-es">
           <h1>Puntajes mínimos de ingreso UNC</h1>
-          <div class="elige">
+          <!-- Sin data-nosnippet, Google resume la página con la lista de carreras del selector -->
+          <div class="elige" data-nosnippet>
             <label for="carrera">Carrera</label>
             <select id="carrera" name="carrera" autocomplete="off">
               {opciones.map((c) => <option selected={c === una.carrera}>{c}</option>)}
@@ -118,7 +121,7 @@ const jsonLd = {
           <p class="fijo">{una.carrera}, sede {una.sede}</p>
           <div class="dato" aria-live="polite">
             <p class="corte" set:html={num(ultimo(una)).replace(",", "<i>,</i>")} />
-            <p class="que">El puntaje más bajo que alcanzó vacante en el examen <b class="cual">{nombreDe(examenes[ULTIMO])}</b>, sobre 600.</p>
+            <p class="que">El puntaje más bajo que alcanzó vacante en <span class="donde">{una.carrera}</span> en el examen <b class="cual">{nombreDe(examenes[ULTIMO])}</b>, sobre 600.</p>
             <p class="mas">Postularon {una.post[ULTIMO]}, quedaron aptos {una.aptos[ULTIMO]} y el más alto sacó {num(una.max[ULTIMO]!)}.</p>
           </div>
         </div>
@@ -194,7 +197,7 @@ const jsonLd = {
       <div class="wrap">
         <div class="titular">
           <h2 id="tabla-t">Todas las carreras, de 2023 a 2026</h2>
-          <p>Puntaje más bajo que alcanzó vacante en la lista ordinaria, sobre 600. Una raya quiere decir que no tenemos esa lista.</p>
+          <p>AcademIA reunió el puntaje más bajo que alcanzó vacante en la lista ordinaria de cada examen, sobre 600. Una raya quiere decir que no tenemos esa lista.</p>
         </div>
         <div class="rueda" tabindex="0" role="region" aria-labelledby="tabla-t">
           <table class="tabla">
@@ -306,6 +309,7 @@ const jsonLd = {
     const escribe = () => {
       const [, , , , , min, max, post, aptos] = fila;
       funde(uno(".corte"), num(min[cual]!));
+      funde(uno(".donde"), fila[1]);
       funde(uno(".cual"), examenes[cual][0]);
       funde(uno(".mas"), `Postularon ${post[cual]}, quedaron aptos ${aptos[cual]} y el más alto sacó ${num(max[cual]!)}.`);
       torres.forEach((t, i) => uno("button", t).setAttribute("aria-pressed", String(i === cual)));

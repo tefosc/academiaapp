@@ -84,6 +84,8 @@ Tiene que seguir cumpliendo: menos de 500 KB en la primera carga, todo legible s
 - Se enlaza una carrera con `/puntajes-ingreso-unc/#carrera=derecho` (`llave()` en `puntajes.ts`); la portada lleva a la elegida
 - La barra de "mi puntaje" es la regla de la lista de abajo: las dos usan `--p` y `LARGO`. Se mueve con la bolita o arrastrando al panda. El panda va dentro de la columna en la que se sienta (`lleva()` lo pasa a otra)
 - La recopilación va firmada por AcademIA, sin nombres de personas: a la vista en el `<tfoot>` de la tabla (con la dirección completa, para que viaje si la copian) y como `Dataset` en los datos para buscadores. Las dos dicen lo mismo. Nada de texto escondido: Google lo castiga
+- El selector de carrera lleva `data-nosnippet`: sin eso, Google resume la página con la lista de carreras en vez de con el dato. No ponerlo en la tabla ni en el texto: de ahí saca las cifras y la cita
+- Su imagen para compartir es propia, `public/og-puntajes-v1.png`, y muestra los puntajes de Medicina: al salir un examen se hace otra con nombre nuevo
 - No está en el menú de arriba: un quinto enlace choca con el panda de la portada y no cabe a 900 px. Se llega desde la portada, la guía y el pie
 
 ## Página interna nueva

@@ -6,6 +6,8 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  /** Qué se ve en esa imagen */
+  imageAlt?: string;
   /** Color de arriba de la página: llega hasta la barra de estado del celular (src/scripts/barra.ts) */
   color?: string;
   /** Página que no debe salir en buscadores (la de error): va sin dirección canónica */
@@ -17,6 +19,7 @@ const {
   description = "Practica gratis para el examen de admisión de la UNC: simulacros de 90 preguntas, tu módulo y tu carrera. App independiente para iPhone y Android.",
   // Nombre versionado: las redes guardan la imagen en caché por URL, así que un cambio de diseño lleva nombre nuevo
   image = "/og-v4.png",
+  imageAlt = "AcademIA — preparación para el examen de admisión UNC",
   color = "#b9caf3",
   oculta = false,
 } = Astro.props;
@@ -48,6 +51,8 @@ const jsonLd = {
       "@id": `${siteUrl}/#website`,
       url: siteUrl,
       name: "AcademIA",
+      // Por si Google no usa "AcademIA" (el 1-ene-2027 aún mostraba el dominio): en orden de preferencia, como pide su guía de nombres de sitio
+      alternateName: ["AcademIA UNC", "academiaquest.app"],
       inLanguage: "es-PE",
       publisher: { "@id": `${siteUrl}/#organization` },
     },
@@ -94,6 +99,7 @@ const jsonLd = {
     <title>{title}</title>
     <meta name="description" content={description} />
     {oculta ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!oculta && <meta name="robots" content="max-image-preview:large" />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/academia-favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -116,7 +122,7 @@ const jsonLd = {
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="AcademIA — preparación para el examen de admisión UNC"
+      content={imageAlt}
     />
 
     <!-- Twitter -->
@@ -124,7 +130,7 @@ const jsonLd = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="twitter:image:alt" content="AcademIA — preparación para el examen de admisión UNC" />
+    <meta name="twitter:image:alt" content={imageAlt} />
 
     <!-- Datos estructurados -->
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
