@@ -94,7 +94,9 @@ const jsonLd = {
     <title>{title}</title>
     <meta name="description" content={description} />
     {oculta ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/academia-favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <!-- Letra propia (public/fonts): sin hojas de estilo ni orígenes externos que bloqueen el render -->
     <link rel="preload" href="/fonts/gabarito-latin-var.woff2" as="font" type="font/woff2" crossorigin />

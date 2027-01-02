@@ -4,6 +4,7 @@ export default {
   "/": "2027-01-01",
   "/admision-unc/": "2026-12-31",
   "/puntajes-ingreso-unc/": "2027-01-01",
-  "/docs/privacy-policy/": "2026-12-27",
+  "/docs/privacy-policy/": "2027-01-01",
   "/docs/terms-of-use/": "2026-06-20",
+  "/docs/delete-account/": "2027-01-01",
 };
